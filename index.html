@@ -1,0 +1,1468 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroDefence - AI Climate Agriculture Platform</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #081607;
+            --bg-alt: #102d15;
+            --surface: rgba(255,255,255,0.08);
+            --surface-strong: rgba(255,255,255,0.14);
+            --border: rgba(255,255,255,0.12);
+            --text: #efffe3;
+            --muted: rgba(255,255,255,0.75);
+            --accent: #8bff80;
+            --accent-soft: rgba(139,255,128,0.18);
+            --shadow: 0 32px 80px rgba(0,0,0,0.28);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Inter, system-ui, sans-serif;
+            background: radial-gradient(circle at top left, rgba(58, 243, 116, 0.12), transparent 24%),
+                        radial-gradient(circle at bottom right, rgba(66, 220, 141, 0.16), transparent 24%),
+                        linear-gradient(135deg, #061207 0%, #0b2d14 45%, #102d15 100%);
+            color: var(--text);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px);
+            background-size: 120px 120px;
+            opacity: 0.22;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            inset-inline: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: rgba(2, 18, 7, 0.65);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(18px);
+            transition: all 0.35s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(2, 18, 7, 0.88);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            font-size: 1.05rem;
+            color: #e9ffe4;
+        }
+
+        .brand span {
+            display: inline-flex;
+            width: 2.5rem;
+            height: 2.5rem;
+            background: linear-gradient(135deg, #82ff80, #25d658);
+            border-radius: 15px;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 20px rgba(50, 191, 82, 0.22);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.25s ease;
+        }
+
+        .nav-links a:hover {
+            color: #bcff9f;
+        }
+
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            padding: 8rem 2rem 5rem;
+            display: grid;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 20% 20%, rgba(139,255,128,0.14), transparent 18%),
+                        radial-gradient(circle at 85% 30%, rgba(65,188,112,0.14), transparent 14%),
+                        radial-gradient(circle at 35% 75%, rgba(94,255,182,0.1), transparent 14%);
+            pointer-events: none;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);
+            gap: 2rem;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-copy {
+            max-width: 720px;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.8rem 1rem;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: #c9fde3;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title {
+            font-size: clamp(2.8rem, 5vw, 4.8rem);
+            line-height: 0.95;
+            letter-spacing: -0.08em;
+            margin-bottom: 1.4rem;
+            max-width: 14ch;
+        }
+
+        .hero-copy p {
+            font-size: 1rem;
+            line-height: 1.9;
+            color: rgba(239,255,227,0.92);
+            max-width: 70ch;
+            margin-bottom: 1.75rem;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 999px;
+            padding: 1rem 1.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            min-width: 170px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8cff80, #30d060);
+            color: #081607;
+            box-shadow: 0 18px 40px rgba(60, 225, 113, 0.25);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #eafbe5;
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .hero-highlights {
+            display: grid;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .highlight-list {
+            display: grid;
+            gap: 0.9rem;
+        }
+
+        .highlight {
+            display: inline-flex;
+            gap: 0.9rem;
+            align-items: center;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            padding: 1rem 1.2rem;
+            border-radius: 22px;
+            color: #e9ffe4;
+        }
+
+        .highlight span {
+            font-size: 1.35rem;
+        }
+
+        .hero-visual {
+            position: relative;
+            display: grid;
+            gap: 1.25rem;
+        }
+
+        .hero-card {
+            background: var(--surface);
+            border: 1px solid var(--surface-strong);
+            border-radius: 28px;
+            padding: 1.8rem;
+            backdrop-filter: blur(20px);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-card::before {
+            content: '';
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(139,255,128,0.14);
+            right: -40px;
+            top: -40px;
+            filter: blur(18px);
+        }
+
+        .hero-card h3 {
+            margin-bottom: 0.9rem;
+            font-size: 1.15rem;
+        }
+
+        .hero-card p {
+            color: rgba(239,255,227,0.92);
+            line-height: 1.75;
+        }
+
+        .hero-float {
+            position: absolute;
+            width: 72px;
+            height: 72px;
+            border-radius: 24px;
+            display: grid;
+            place-items: center;
+            font-size: 1.5rem;
+            color: #e7ffda;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            backdrop-filter: blur(16px);
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .hero-float:nth-child(1) { top: 18%; left: 12%; animation-delay: 0s; }
+        .hero-float:nth-child(2) { top: 24%; right: 15%; animation-delay: 2s; }
+        .hero-float:nth-child(3) { bottom: 20%; left: 20%; animation-delay: 4s; }
+        .hero-float:nth-child(4) { bottom: 15%; right: 18%; animation-delay: 3s; }
+
+        .hero .particle {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.16);
+            animation: drift 10s linear infinite;
+        }
+
+        .hero .particle:nth-child(5) { top: 22%; left: 28%; animation-duration: 6s; }
+        .hero .particle:nth-child(6) { top: 40%; right: 18%; animation-duration: 10s; }
+        .hero .particle:nth-child(7) { top: 55%; left: 16%; animation-duration: 8s; }
+        .hero .particle:nth-child(8) { top: 68%; right: 26%; animation-duration: 7s; }
+        .hero .particle:nth-child(9) { top: 31%; left: 70%; animation-duration: 11s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-18px); }
+        }
+
+        @keyframes drift {
+            0% { transform: translate(0, 0); opacity: 0.85; }
+            50% { transform: translate(18px, -24px); opacity: 0.35; }
+            100% { transform: translate(0, 0); opacity: 0.85; }
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section {
+            padding: 6rem 2rem;
+            position: relative;
+        }
+
+        .section-title {
+            text-align: center;
+            margin: 0 auto 2rem;
+            max-width: 700px;
+        }
+
+        .section-title h2 {
+            font-size: clamp(2.2rem, 4vw, 3.6rem);
+            margin-bottom: 0.85rem;
+        }
+
+        .section-title p {
+            color: rgba(239,255,227,0.82);
+            line-height: 1.9;
+        }
+
+        .glass-card {
+            background: var(--surface);
+            border: 1px solid var(--surface-strong);
+            border-radius: 28px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(24px);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: rgba(139,255,128,0.14);
+            top: -50px;
+            right: -50px;
+            filter: blur(16px);
+        }
+
+        .subtle-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 999px;
+            padding: 0.8rem 1rem;
+            color: #d6ffcb;
+            font-size: 0.92rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .advisor-grid,
+        .risk-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 1.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            color: rgba(239,255,227,0.92);
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(11, 27, 13, 0.95);
+            color: var(--text);
+            outline: none;
+            font-size: 0.95rem;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #84ff86;
+            transform: translateY(-1px);
+        }
+
+        .advisor-card,
+        .risk-card {
+            display: grid;
+            gap: 1rem;
+            position: relative;
+        }
+
+        .advisor-card h3,
+        .risk-card h3,
+        .recommend-card h4,
+        .dashboard-card h3,
+        .about-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .advisor-output p,
+        .risk-card p,
+        .recommend-card p,
+        .dashboard-card p,
+        .about-card p {
+            color: rgba(239,255,227,0.9);
+            line-height: 1.8;
+        }
+
+        .advisor-badges,
+        .score-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.9rem;
+        }
+
+        .advisor-badge,
+        .score-pill {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 18px;
+            padding: 0.95rem 1rem;
+            color: #e8ffe3;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.45rem;
+        }
+
+        .progress-ring {
+            width: 104px;
+            height: 104px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.14), transparent 55%);
+            border: 1px solid rgba(255,255,255,0.12);
+            display: grid;
+            place-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-ring::after {
+            content: attr(data-value) '%';
+            position: absolute;
+            color: #e9ffe5;
+            font-weight: 700;
+        }
+
+        .risk-meter {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        .risk-box {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 24px;
+            padding: 1.25rem;
+            box-shadow: 0 18px 45px rgba(0,0,0,0.16);
+            display: grid;
+            gap: 1rem;
+        }
+
+        .risk-box strong {
+            display: block;
+            color: #e9ffe4;
+            margin-bottom: 0.6rem;
+        }
+
+        .risk-meter-bar {
+            height: 12px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.12);
+        }
+
+        .risk-meter-bar span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            width: 0;
+            background: linear-gradient(90deg, #84ff87, #27d477);
+            transition: width 0.8s ease;
+        }
+
+        .confidence-card {
+            border-top: 1px solid rgba(255,255,255,0.12);
+            padding-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .confidence-card strong {
+            color: #d8ffe3;
+        }
+
+        .confidence-score {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #93ff9d;
+        }
+
+        .recommend-list {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.5rem;
+        }
+
+        .recommend-card {
+            background: var(--surface);
+            border: 1px solid var(--surface-strong);
+            border-radius: 28px;
+            padding: 1.6rem;
+            box-shadow: var(--shadow);
+            display: grid;
+            gap: 1rem;
+        }
+
+        .recommend-icon {
+            width: 56px;
+            height: 56px;
+            display: grid;
+            place-items: center;
+            border-radius: 18px;
+            background: rgba(139,255,128,0.14);
+            font-size: 1.5rem;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 0.9fr;
+            gap: 1.5rem;
+        }
+
+        .dashboard-card canvas {
+            width: 100% !important;
+            max-height: 300px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1.25rem;
+            margin-top: 1.5rem;
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--surface-strong);
+            border-radius: 24px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .kpi-card h4 {
+            font-size: 0.95rem;
+            opacity: 0.88;
+            margin-bottom: 0.75rem;
+        }
+
+        .kpi-card strong {
+            font-size: 1.8rem;
+            display: inline-block;
+            color: #f8ffea;
+        }
+
+        .dashboard-widgets {
+            display: grid;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .tip-card,
+        .about-card {
+            background: var(--surface);
+            border: 1px solid var(--surface-strong);
+            border-radius: 28px;
+            padding: 1.6rem;
+            box-shadow: var(--shadow);
+        }
+
+        .tip-card h4,
+        .about-card h3 {
+            margin-bottom: 0.85rem;
+        }
+
+        .tip-card p,
+        .about-card p {
+            opacity: 0.9;
+            line-height: 1.8;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1.25rem;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--surface-strong);
+            border-radius: 24px;
+            padding: 1.7rem;
+            box-shadow: var(--shadow);
+            display: grid;
+            gap: 0.75rem;
+            overflow: hidden;
+        }
+
+        .stat-card h3 {
+            font-size: 1.95rem;
+            color: #f8ffe7;
+        }
+
+        .stat-card p {
+            color: rgba(239,255,227,0.92);
+            opacity: 0.9;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 1.5rem;
+        }
+
+        .footer {
+            background: linear-gradient(135deg, #061207, #091d0f);
+            padding: 3rem 2rem 2rem;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .footer h3 {
+            margin-bottom: 1rem;
+            color: #f8ffe7;
+        }
+
+        .newsletter input {
+            width: 100%;
+            padding: 1rem 1rem;
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.06);
+            color: var(--text);
+            outline: none;
+            font-size: 0.95rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .social-links a {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: #e9ffe4;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 1rem;
+            color: rgba(255,255,255,0.72);
+            font-size: 0.95rem;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding-top: 1.25rem;
+        }
+
+        .footer-bottom a {
+            color: #a8ffb7;
+            text-decoration: none;
+        }
+
+        @media (max-width: 1080px) {
+            .hero-grid,
+            .advisor-grid,
+            .recommend-list,
+            .dashboard-grid,
+            .kpi-grid,
+            .about-grid,
+            .risk-meter {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                padding-top: 120px;
+            }
+        }
+
+        @media (max-width: 740px) {
+            .navbar {
+                padding: 1rem 1rem;
+            }
+
+            .hero {
+                padding: 7rem 1rem 3rem;
+            }
+
+            .section {
+                padding: 4.5rem 1rem;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+            }
+
+            .hero-card,
+            .glass-card,
+            .footer-grid,
+            .footer-bottom {
+                width: 100%;
+            }
+
+            .location-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.85rem 1rem;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: #ceffd6;
+            font-size: 0.95rem;
+            margin-top: 1.5rem;
+        }
+
+        .weather-card {
+            grid-column: 1 / -1;
+            background: rgba(9,26,12,0.96);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 1.75rem;
+            border-radius: 28px;
+            box-shadow: 0 24px 65px rgba(0,0,0,0.16);
+        }
+
+        .weather-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .weather-status-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .weather-stat {
+            padding: 1rem;
+            border-radius: 22px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .weather-stat strong {
+            display: block;
+            font-size: 1.4rem;
+            margin-bottom: 0.35rem;
+            color: #e5ffe1;
+        }
+
+        .weather-stat span {
+            color: rgba(255,255,255,0.68);
+            font-size: 0.9rem;
+        }
+
+        .weather-card p {
+            color: rgba(255,255,255,0.72);
+            margin-top: 0.45rem;
+        }
+
+        .hero-float,
+            .hero .particle {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand"><span>AI</span>AgroDefence</div>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#advisor">Smart Advisor</a>
+            <a href="#risk">Risk Analysis</a>
+            <a href="#recommendations">Recommendations</a>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#about">About</a>
+        </div>
+    </nav>
+
+    <main>
+        <section id="home" class="hero">
+            <div class="hero-grid">
+                <div class="hero-copy">
+                    <span class="hero-tag">AI climate intelligence for agriculture</span>
+                    <h1 class="hero-title">AI-Powered Climate Intelligence for Smarter Farming</h1>
+                    <p>AgroDefence helps farmers make climate-based decisions with predictive AI insights, adaptive crop advice, and weather-aware advisory dashboards.</p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary" onclick="document.getElementById('advisor').scrollIntoView({behavior:'smooth'})">Try Smart Advisor</button>
+                        <button class="btn btn-secondary" onclick="document.getElementById('dashboard').scrollIntoView({behavior:'smooth'})">Explore Dashboard</button>
+                    </div>
+                    <div class="hero-highlights">
+                        <div class="highlight"><span>&#128302;</span> AI predicts 18% lower yield due to rising temperatures</div>
+                        <div class="highlight"><span>&#128166;</span> Flood probability increased by 12% for low-lying fields</div>
+                    </div>
+                    <div class="hero-status">
+                        <span class="location-badge" id="locationBadge">Detecting local weather…</span>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-card">
+                        <h3>Farming insights</h3>
+                        <p>Dynamic climate signals and crop recommendation scores come together in a premium interface designed for modern agriculture.</p>
+                    </div>
+                    <div class="hero-card">
+                        <h3>Climate shield dashboard</h3>
+                        <p>See profit trends, rainfall pressure and survival rates in one place, with startup-grade analytics and animated visuals.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-float">&#127807;</div>
+            <div class="hero-float">&#9728;</div>
+            <div class="hero-float">&#127783;</div>
+            <div class="hero-float">&#127805;</div>
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+        </section>
+
+        <section id="advisor">
+            <div class="section-title">
+                <h2>Smart Sowing Advisor</h2>
+                <p>Use dynamic climate intelligence to choose sowing windows, irrigation levels, and fertilizer guidance tailored to your farm&apos;s conditions.</p>
+            </div>
+            <div class="glass-card advisor-grid">
+                <div class="form-row">
+                    <span class="subtle-tag">Input climate & soil data</span>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="advisorTemperature">Temperature (&deg;C)</label>
+                            <input id="advisorTemperature" type="number" placeholder="28" min="-5" max="50">
+                        </div>
+                        <div class="form-group">
+                            <label for="advisorRainfall">Rainfall (mm)</label>
+                            <input id="advisorRainfall" type="number" placeholder="700" min="0" max="2500">
+                        </div>
+                        <div class="form-group">
+                            <label for="advisorSoil">Soil Moisture (%)</label>
+                            <input id="advisorSoil" type="number" placeholder="42" min="0" max="100">
+                        </div>
+                        <div class="form-group">
+                            <label for="advisorHumidity">Humidity (%)</label>
+                            <input id="advisorHumidity" type="number" placeholder="62" min="0" max="100">
+                        </div>
+                        <div class="form-group">
+                            <label for="advisorSeason">Season</label>
+                            <select id="advisorSeason">
+                                <option value="Rabi">Rabi</option>
+                                <option value="Kharif">Kharif</option>
+                                <option value="Zaid">Zaid</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="advisorButton">Generate Recommendation</button>
+                </div>
+                <div class="weather-card glass-card" id="weatherWidget">
+                    <div class="weather-row">
+                        <div>
+                            <span class="subtle-tag">Live climate status</span>
+                            <h3 id="weatherLocation">Detecting local weather…</h3>
+                            <p id="weatherCondition">Waiting for browser location and OpenWeatherMap.</p>
+                        </div>
+                        <button class="btn btn-secondary" type="button" onclick="initWeather()">Refresh Weather</button>
+                    </div>
+                    <div class="weather-status-grid">
+                        <div class="weather-stat"><strong id="weatherTemp">--°C</strong><span>Temperature</span></div>
+                        <div class="weather-stat"><strong id="weatherHumidity">--%</strong><span>Humidity</span></div>
+                        <div class="weather-stat"><strong id="weatherRainfall">-- mm</strong><span>Rainfall</span></div>
+                        <div class="weather-stat"><strong id="weatherWind">-- km/h</strong><span>Wind speed</span></div>
+                    </div>
+                </div>
+                <div class="advisor-card glass-card">
+                    <span class="subtle-tag">AI Recommendation</span>
+                    <h3>Your sowing guidance</h3>
+                    <div class="advisor-output" id="advisorOutput">
+                        <p>Enter your climate values to receive a smart sowing window, irrigation guidance, fertilizer usage plan and AI-powered insights.</p>
+                    </div>
+                    <div class="advisor-badges" id="advisorBadges"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="risk">
+            <div class="section-title">
+                <h2>AI Crop Risk Predictor</h2>
+                <p>Simulated AI logic predicts crop risk levels across heat, drought, flood, and pest threats with confidence scoring.</p>
+            </div>
+            <div class="glass-card advisor-grid">
+                <div class="form-row">
+                    <span class="subtle-tag">Assess climate risk</span>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="riskTemperature">Temperature (&deg;C)</label>
+                            <input id="riskTemperature" type="number" placeholder="32" min="-5" max="50">
+                        </div>
+                        <div class="form-group">
+                            <label for="riskRainfall">Rainfall (mm)</label>
+                            <input id="riskRainfall" type="number" placeholder="420" min="0" max="2500">
+                        </div>
+                        <div class="form-group">
+                            <label for="riskWind">Wind Speed (km/h)</label>
+                            <input id="riskWind" type="number" placeholder="18" min="0" max="120">
+                        </div>
+                        <div class="form-group">
+                            <label for="riskHumidity">Humidity (%)</label>
+                            <input id="riskHumidity" type="number" placeholder="70" min="0" max="100">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" id="riskButton">Predict Risk</button>
+                </div>
+                <div class="risk-card glass-card">
+                    <span class="subtle-tag">AI Risk Analysis</span>
+                    <h3>Current crop risk levels</h3>
+                    <div class="risk-meter" id="riskCircles">
+                        <div class="progress-ring" data-value="0" id="heatRing"></div>
+                        <div class="progress-ring" data-value="0" id="droughtRing"></div>
+                        <div class="progress-ring" data-value="0" id="floodRing"></div>
+                        <div class="progress-ring" data-value="0" id="pestRing"></div>
+                    </div>
+                    <div class="risk-meter" style="margin-top:1.5rem; grid-template-columns: 1fr;">
+                        <div class="risk-box">
+                            <strong>Heat Risk</strong>
+                            <div class="risk-meter-bar"><span id="heatBar"></span></div>
+                        </div>
+                        <div class="risk-box">
+                            <strong>Drought Risk</strong>
+                            <div class="risk-meter-bar"><span id="droughtBar"></span></div>
+                        </div>
+                        <div class="risk-box">
+                            <strong>Flood Risk</strong>
+                            <div class="risk-meter-bar"><span id="floodBar"></span></div>
+                        </div>
+                        <div class="risk-box">
+                            <strong>Pest Infection Risk</strong>
+                            <div class="risk-meter-bar"><span id="pestBar"></span></div>
+                        </div>
+                    </div>
+                    <div class="confidence-card">
+                        <div>
+                            <strong>AI Confidence</strong>
+                            <p style="opacity:0.8;">Simulated model reliability based on climate trend analysis.</p>
+                        </div>
+                        <div class="confidence-score" id="confidenceScore">0%</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="recommendations">
+            <div class="section-title">
+                <h2>Adaptive Crop Recommendation Engine</h2>
+                <p>Find climate-resilient crops matched to water availability, soil moisture and current season conditions with profitability and sustainability scoring.</p>
+            </div>
+            <div class="recommend-list" id="recommendCards"></div>
+        </section>
+
+        <section id="dashboard">
+            <div class="section-title">
+                <h2>ClimateShield Dashboard</h2>
+                <p>Monitor agricultural profit trends, rainfall patterns, temperature rise, and crop survival performance in a premium analytics layout.</p>
+            </div>
+            <div class="dashboard-grid">
+                <div class="dashboard-card glass-card">
+                    <span class="subtle-tag">Profit Trend</span>
+                    <h3>Agricultural profit trend</h3>
+                    <canvas id="profitTrendChart"></canvas>
+                </div>
+                <div class="dashboard-card glass-card">
+                    <span class="subtle-tag">Rainfall Trend</span>
+                    <h3>Rainfall & climate pressure</h3>
+                    <canvas id="rainfallTrendChart"></canvas>
+                </div>
+            </div>
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <h4>Average Rainfall</h4>
+                    <strong id="statRainfall">850 mm</strong>
+                </div>
+                <div class="kpi-card">
+                    <h4>Temperature Rise</h4>
+                    <strong id="statTemp">+1.8&deg;C</strong>
+                </div>
+                <div class="kpi-card">
+                    <h4>Profit Loss</h4>
+                    <strong id="statProfitLoss">24%</strong>
+                </div>
+                <div class="kpi-card">
+                    <h4>Crop Survival Rate</h4>
+                    <strong id="statSurvival">79%</strong>
+                </div>
+            </div>
+            <div class="dashboard-widgets">
+                <div class="tip-card" id="weatherAlertCard">
+                    <h4>AI Climate Alert</h4>
+                    <p>AI predicts elevated flood risk for low-lying plots after an unusual 20% increase in rainfall intensity. Prioritize water channels and improve drainage for sensitive crops.</p>
+                </div>
+                <div class="tip-card">
+                    <h4>Farming Tip</h4>
+                    <p>Shift to early morning irrigation and drought-tolerant millet varieties when soil moisture drops below 40% to preserve yield and water efficiency.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="about">
+            <div class="section-title">
+                <h2>About AgroDefence</h2>
+                <p>AgroDefence is a premium AI climate agriculture platform designed to help farmers and agronomists navigate changing weather and maximize crop resilience.</p>
+            </div>
+            <div class="about-grid">
+                <div class="about-card">
+                    <h3>Mission</h3>
+                    <p>Empower climate-smart farming decisions with predictive models that turn weather data into practical sowing and risk management guidance.</p>
+                </div>
+                <div class="about-card">
+                    <h3>What we offer</h3>
+                    <p>From smart sowing advisory to risk prediction and crop recommendations, AgroDefence blends AI simulation with a clean, investor-grade dashboard experience.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-grid">
+            <div>
+                <h3>AgroDefence</h3>
+                <p>Premium climate intelligence for modern agriculture teams with AI-driven advisory insights and analytics.</p>
+            </div>
+            <div class="newsletter">
+                <h3>Newsletter</h3>
+                <p>Stay updated with the latest climate advisories and farm optimization insights.</p>
+                <input type="email" placeholder="Enter your email" aria-label="Email for newsletter">
+                <button class="btn btn-primary" style="width: 100%;">Subscribe</button>
+            </div>
+            <div>
+                <h3>Connect</h3>
+                <div class="social-links">
+                    <a href="#">&#128038;</a>
+                    <a href="#">&#128188;</a>
+                    <a href="#">&#128247;</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 AgroDefence. Built for climate-smart farming.</span>
+            <a href="#home">Back to top</a>
+        </div>
+    </footer>
+
+    <script>
+        const getElement = id => document.getElementById(id);
+
+        const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+        function generateAdvisor() {
+            const temp = parseFloat(getElement('advisorTemperature').value) || 28;
+            const rain = parseFloat(getElement('advisorRainfall').value) || 650;
+            const soil = parseFloat(getElement('advisorSoil').value) || 45;
+            const humidity = parseFloat(getElement('advisorHumidity').value) || 60;
+            const season = getElement('advisorSeason').value;
+
+            const ideal = { temp: 25, rain: 850, soil: 50, humidity: 65 };
+            const distance = Math.abs(temp - ideal.temp) * 1.8 + Math.abs(rain - ideal.rain) * 0.04 + Math.abs(soil - ideal.soil) * 1.1 + Math.abs(humidity - ideal.humidity) * 0.9;
+            const score = clamp(Math.round(100 - distance), 28, 98);
+
+            const irrigation = rain < 500 ? 'High irrigation recommended' : rain < 900 ? 'Moderate irrigation' : 'Low irrigation needed';
+            const fertilizer = soil < 40 ? 'Nitrogen-rich fertilizer' : soil < 60 ? 'Balanced NPK mix' : 'Light potassium supplement';
+            const sowingTime = season === 'Kharif' ? 'Plant in early June for best emergence' : season === 'Rabi' ? 'Sow in late October for stable moisture' : 'Prepare fields for March sowing window';
+            const insight = score > 75 ? 'AI predicts strong sowing performance under current conditions.' : score > 50 ? 'AI suggests caution and improved irrigation planning.' : 'AI advises delay until soil moisture and rainfall stabilize.';
+
+            getElement('advisorOutput').innerHTML = `
+                <p><strong>Best sowing time:</strong> ${sowingTime}</p>
+                <p><strong>Irrigation level:</strong> ${irrigation}</p>
+                <p><strong>Fertilizer usage:</strong> ${fertilizer}</p>
+                <p><em>${insight}</em></p>
+            `;
+
+            getElement('advisorBadges').innerHTML = `
+                <span class="advisor-badge">Climate score ${score}%</span>
+                <span class="advisor-badge">Soil moisture ${soil}%</span>
+                <span class="advisor-badge">Season ${season}</span>
+                <span class="advisor-badge">AI confidence ${clamp(score + 5, 55, 99)}%</span>
+            `;
+        }
+
+        function updateRing(id, percent) {
+            const element = getElement(id);
+            element.dataset.value = percent;
+            const hue = percent > 75 ? 96 : percent > 50 ? 130 : 28;
+            element.style.background = `conic-gradient(hsl(${hue}, 80%, 65%) ${percent * 3.6}deg, rgba(255,255,255,0.12) 0deg)`;
+        }
+
+        function updateRiskBars(id, percent) {
+            getElement(id).style.width = `${percent}%`;
+        }
+
+        const weatherApiKey = 'b8ea404b0147910d6c436fa56cc553f0';
+        const defaultWeatherLocation = { lat: 20.5937, lon: 78.9629, label: 'Central India' };
+
+        function updateLocationBadge(text) {
+            getElement('locationBadge').innerText = text;
+        }
+
+        function updateWeatherWidgetDisplay(location, condition, temp, humidity, rainfall, wind) {
+            getElement('weatherLocation').innerText = location;
+            getElement('weatherCondition').innerText = `${condition} • ${temp}°C • Humidity ${humidity}%`;
+            getElement('weatherTemp').innerText = `${temp}°C`;
+            getElement('weatherHumidity').innerText = `${humidity}%`;
+            getElement('weatherRainfall').innerText = `${rainfall} mm`;
+            getElement('weatherWind').innerText = `${wind} km/h`;
+        }
+
+        function updateWeatherAlert(weather, locationLabel) {
+            const description = weather.weather?.[0]?.description ?? 'stable conditions';
+            const heatWarning = weather.main?.temp > 34 ? 'Expect higher heat stress on sensitive crops.' : 'Conditions remain moderate for current plantings.';
+            getElement('weatherAlertCard').innerHTML = `
+                <h4>Weather advisory for ${locationLabel}</h4>
+                <p>Live data suggests ${description}. ${heatWarning} Review irrigation and cover strategies to protect fields.</p>
+            `;
+        }
+
+        function interpretRain(weather) {
+            return Math.round(weather.rain?.['1h'] ?? weather.rain?.['3h'] ?? 0);
+        }
+
+        function chooseSeason() {
+            const month = new Date().getMonth();
+            if (month >= 5 && month <= 9) return 'Kharif';
+            if (month >= 10 || month <= 1) return 'Rabi';
+            return 'Zaid';
+        }
+
+        function applyWeatherToForms(weather, label) {
+            const temp = Math.round(weather.main.temp);
+            const humidity = clamp(Math.round(weather.main.humidity), 0, 100);
+            const rainfall = clamp(interpretRain(weather), 0, 2500);
+            const wind = Math.round((weather.wind?.speed ?? 4) * 3.6);
+            const soil = clamp(rainfall > 10 ? 56 : 42, 18, 88);
+
+            getElement('advisorTemperature').value = temp;
+            getElement('advisorRainfall').value = rainfall;
+            getElement('advisorSoil').value = soil;
+            getElement('advisorHumidity').value = humidity;
+            getElement('advisorSeason').value = chooseSeason();
+
+            getElement('riskTemperature').value = temp;
+            getElement('riskRainfall').value = rainfall;
+            getElement('riskWind').value = wind;
+            getElement('riskHumidity').value = humidity;
+
+            updateLocationBadge(`Weather near ${label}`);
+            updateWeatherWidgetDisplay(label, weather.weather?.[0]?.description ?? 'Clear skies', temp, humidity, rainfall, wind);
+            updateWeatherAlert(weather, label);
+
+            generateAdvisor();
+            buildRecommendations();
+            generateRisk();
+        }
+
+        async function fetchWeatherData(lat, lon) {
+            const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${weatherApiKey}`;
+            const response = await fetch(url);
+            if (!response.ok) throw new Error('Weather API error');
+            return response.json();
+        }
+
+        async function loadWeatherFallback() {
+            try {
+                const weather = await fetchWeatherData(defaultWeatherLocation.lat, defaultWeatherLocation.lon);
+                applyWeatherToForms(weather, defaultWeatherLocation.label);
+            } catch (error) {
+                console.error(error);
+                updateLocationBadge('Unable to fetch weather. Please add values manually.');
+                getElement('weatherLocation').innerText = 'Weather service unavailable';
+                getElement('weatherCondition').innerText = 'Enter weather values manually to continue.';
+            }
+        }
+
+        async function initWeather() {
+            updateLocationBadge('Resolving farm location…');
+            if (!navigator.geolocation) {
+                updateLocationBadge('Geolocation unavailable, using sample region.');
+                return loadWeatherFallback();
+            }
+            navigator.geolocation.getCurrentPosition(async position => {
+                const { latitude, longitude } = position.coords;
+                try {
+                    const weather = await fetchWeatherData(latitude, longitude);
+                    applyWeatherToForms(weather, weather.name || 'your location');
+                } catch (error) {
+                    console.error(error);
+                    updateLocationBadge('Weather lookup failed, using fallback data.');
+                    loadWeatherFallback();
+                }
+            }, () => {
+                updateLocationBadge('Location denied, using fallback weather.');
+                loadWeatherFallback();
+            }, { timeout: 11000 });
+        }
+
+        function generateRisk() {
+            const temp = parseFloat(getElement('riskTemperature').value) || 32;
+            const rain = parseFloat(getElement('riskRainfall').value) || 420;
+            const wind = parseFloat(getElement('riskWind').value) || 18;
+            const humidity = parseFloat(getElement('riskHumidity').value) || 70;
+
+            const heatRisk = clamp(Math.round((temp - 24) * 3.5 + 12), 8, 98);
+            const droughtRisk = clamp(Math.round((650 - rain) * 0.08 + 10), 5, 95);
+            const floodRisk = clamp(Math.round((rain - 900) * 0.05 + 8), 3, 94);
+            const pestRisk = clamp(Math.round((humidity - 50) * 1.2 + (wind < 20 ? 5 : 0)), 6, 92);
+            const confidence = clamp(Math.round(80 - Math.abs(70 - humidity) * 0.4 + Math.random() * 6), 68, 96);
+
+            updateRing('heatRing', heatRisk);
+            updateRing('droughtRing', droughtRisk);
+            updateRing('floodRing', floodRisk);
+            updateRing('pestRing', pestRisk);
+
+            updateRiskBars('heatBar', heatRisk);
+            updateRiskBars('droughtBar', droughtRisk);
+            updateRiskBars('floodBar', floodRisk);
+            updateRiskBars('pestBar', pestRisk);
+
+            getElement('confidenceScore').innerText = `${confidence}%`;
+        }
+
+        const cropData = [
+            { name: 'Millet', icon: '&#127807;', description: 'Excellent drought resilience and low water dependency.', base: 92, sustainability: 90 },
+            { name: 'Rice', icon: '&#127805;', description: 'Best for high rain and irrigated plots.', base: 78, sustainability: 75 },
+            { name: 'Wheat', icon: '&#127806;', description: 'Strong in moderate climates and cooler seasons.', base: 84, sustainability: 82 },
+            { name: 'Sorghum', icon: '&#127805;', description: 'Heat-tolerant crop with strong survival potential.', base: 86, sustainability: 88 },
+            { name: 'Maize', icon: '&#127805;', description: 'High yield potential with balanced moisture.', base: 81, sustainability: 77 },
+            { name: 'Pulses', icon: '&#127793;', description: 'Water-efficient and soil-enriching crop option.', base: 89, sustainability: 91 }
+        ];
+
+        function buildRecommendations() {
+            const temp = parseFloat(getElement('advisorTemperature').value) || 28;
+            const rain = parseFloat(getElement('advisorRainfall').value) || 650;
+            const soil = parseFloat(getElement('advisorSoil').value) || 45;
+            const humidity = parseFloat(getElement('advisorHumidity').value) || 60;
+
+            const cards = cropData.map(crop => {
+                let match = crop.base;
+                if (temp > 32 && ['Millet','Sorghum','Pulses'].includes(crop.name)) match += 6;
+                if (rain < 600 && ['Millet','Sorghum','Pulses'].includes(crop.name)) match += 7;
+                if (soil < 45 && crop.name === 'Millet') match += 5;
+                if (humidity > 75 && crop.name === 'Rice') match += 6;
+                if (humidity < 50 && crop.name === 'Maize') match -= 4;
+                match = clamp(match, 60, 98);
+                return { ...crop, match };
+            }).sort((a,b) => b.match - a.match).slice(0, 4);
+
+            const container = getElement('recommendCards');
+            container.innerHTML = cards.map(crop => `
+                <div class="recommend-card">
+                    <span class="recommend-icon">${crop.icon}</span>
+                    <h4>${crop.name}</h4>
+                    <p>${crop.description}</p>
+                    <div class="score-grid">
+                        <span class="score-pill">Match ${crop.match}%</span>
+                        <span class="score-pill">Sustainability ${crop.sustainability}%</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function animateStats() {
+            const stats = [
+                { id: 'statRainfall', value: 850, suffix: ' mm' },
+                { id: 'statTemp', value: 18, suffix: '&deg;C' },
+                { id: 'statProfitLoss', value: 24, suffix: '%' },
+                { id: 'statSurvival', value: 79, suffix: '%' }
+            ];
+            stats.forEach(item => {
+                const el = getElement(item.id);
+                let current = 0;
+                const final = item.value;
+                const step = Math.max(1, Math.round(final / 35));
+                const interval = setInterval(() => {
+                    current += step;
+                    if (current >= final) {
+                        current = final;
+                        clearInterval(interval);
+                    }
+                    el.innerText = `${current}${item.suffix}`;
+                }, 35);
+            });
+        }
+
+        function buildCharts() {
+            const profitCtx = getElement('profitTrendChart').getContext('2d');
+            const rainfallCtx = getElement('rainfallTrendChart').getContext('2d');
+
+            new Chart(profitCtx, {
+                type: 'line',
+                data: {
+                    labels: ['2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024'],
+                    datasets: [{
+                        label: 'Profit Trend',
+                        data: [56000, 54000, 52000, 50000, 48500, 45500, 43000, 40500, 37800],
+                        borderColor: '#8bff80',
+                        backgroundColor: 'rgba(139, 255, 128, 0.18)',
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#ffffff',
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    animation: { duration: 1800, easing: 'easeInOutQuart' },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: 'rgba(3,24,10,0.95)', titleColor: '#fff', bodyColor: '#f8ffea' }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#c7ffbd' }, grid: { color: 'rgba(255,255,255,0.08)' } },
+                        y: { ticks: { color: '#c7ffbd' }, grid: { color: 'rgba(255,255,255,0.08)' } }
+                    }
+                }
+            });
+
+            new Chart(rainfallCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov'],
+                    datasets: [{
+                        label: 'Rainfall (mm)',
+                        data: [92, 105, 150, 240, 190, 110],
+                        backgroundColor: 'rgba(66, 220, 141, 0.68)',
+                        borderRadius: 14,
+                        barPercentage: 0.65
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    animation: { duration: 1800, easing: 'easeInOutQuart' },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { backgroundColor: 'rgba(3,24,10,0.95)', titleColor: '#fff', bodyColor: '#f8ffea' }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#c7ffbd' }, grid: { display: false } },
+                        y: { ticks: { color: '#c7ffbd' }, grid: { color: 'rgba(255,255,255,0.08)' } }
+                    }
+                }
+            });
+        }
+
+        function initPage() {
+            initWeather();
+            animateStats();
+            buildCharts();
+            buildRecommendations();
+            generateAdvisor();
+            generateRisk();
+        }
+
+        getElement('advisorButton').addEventListener('click', () => {
+            generateAdvisor();
+            buildRecommendations();
+        });
+
+        getElement('riskButton').addEventListener('click', generateRisk);
+
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = 1;
+                    entry.target.style.transform = 'none';
+                }
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('section, .hero-card, .glass-card, .recommend-card, .kpi-card, .tip-card, .about-card').forEach(node => {
+            node.style.opacity = 0;
+            node.style.transform = 'translateY(28px)';
+            observer.observe(node);
+        });
+
+        window.addEventListener('scroll', () => {
+            document.querySelector('.navbar').classList.toggle('scrolled', window.scrollY > 40);
+        });
+
+        window.onload = initPage;
+    </script>
+</body>
+</html>
