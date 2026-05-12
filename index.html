@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AgroDefence - AI Climate Agriculture Platform</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
     <style>
         :root {
             color-scheme: dark;
@@ -98,16 +99,429 @@
             gap: 1.5rem;
         }
 
-        .nav-links a {
-            color: var(--muted);
-            text-decoration: none;
-            font-size: 0.95rem;
-            font-weight: 500;
-            transition: color 0.25s ease;
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
         }
 
-        .nav-links a:hover {
-            color: #bcff9f;
+        .language-selector {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            padding: 0.5rem 0.8rem;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            transition: all 0.25s ease;
+        }
+
+        .language-selector:hover {
+            background: rgba(255,255,255,0.14);
+            transform: translateY(-2px);
+        }
+
+        .language-selector .globe-icon {
+            font-size: 1.2rem;
+            color: #8bff80;
+        }
+
+        .language-selector .current-lang {
+            color: var(--text);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 0.5rem;
+            background: rgba(8, 22, 11, 0.95);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            min-width: 140px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .language-dropdown.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .language-option {
+            display: block;
+            padding: 0.8rem 1rem;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: background 0.2s ease;
+            border-radius: 12px;
+            margin: 0.2rem;
+        }
+
+        .language-option:hover {
+            background: rgba(139,255,128,0.1);
+        }
+
+        .language-option.active {
+            background: rgba(139,255,128,0.15);
+            color: #8bff80;
+        }
+
+        /* AI Chatbot Styles */
+        .ai-chatbot {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 10000;
+        }
+
+        .chatbot-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8bff80, #30d060);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 8px 25px rgba(139, 255, 128, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chatbot-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 35px rgba(139, 255, 128, 0.4);
+        }
+
+        .chatbot-button::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: rotate(45deg) translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .chatbot-button:hover::before {
+            transform: rotate(45deg) translateX(100%);
+        }
+
+        .chatbot-button.pulse {
+            animation: aiPulse 2s infinite;
+        }
+
+        @keyframes aiPulse {
+            0%, 100% { box-shadow: 0 8px 25px rgba(139, 255, 128, 0.3); }
+            50% { box-shadow: 0 8px 25px rgba(139, 255, 128, 0.6), 0 0 0 15px rgba(139, 255, 128, 0.1); }
+        }
+
+        .chatbot-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 350px;
+            height: 500px;
+            background: rgba(8, 22, 11, 0.95);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 20px;
+            backdrop-filter: blur(25px);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: chatbotSlideIn 0.4s ease-out;
+        }
+
+        @keyframes chatbotSlideIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .chatbot-header {
+            padding: 1.2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, rgba(139,255,128,0.1), rgba(66,220,141,0.1));
+        }
+
+        .chatbot-title {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #e9ffe4;
+        }
+
+        .ai-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8bff80, #30d060);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: #081607;
+            position: relative;
+        }
+
+        .online-indicator {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4ade80;
+            border: 2px solid rgba(8, 22, 11, 0.95);
+        }
+
+        .chatbot-close {
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.7);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0.2rem;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .chatbot-close:hover {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .chat-message {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .user-avatar {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+        }
+
+        .ai-avatar-small {
+            background: linear-gradient(135deg, #8bff80, #30d060);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #081607;
+            font-size: 0.8rem;
+        }
+
+        .message-content {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border-radius: 16px;
+            position: relative;
+        }
+
+        .message-user {
+            background: linear-gradient(135deg, rgba(139,255,128,0.15), rgba(66,220,141,0.15));
+            color: #e9ffe4;
+            margin-left: auto;
+            max-width: 80%;
+        }
+
+        .message-ai {
+            background: rgba(255,255,255,0.08);
+            color: #e9ffe4;
+            border: 1px solid rgba(255,255,255,0.1);
+            max-width: 80%;
+        }
+
+        .message-ai.typing {
+            background: rgba(139,255,128,0.1);
+            border: 1px solid rgba(139,255,128,0.2);
+            animation: typingGlow 1.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes typingGlow {
+            from { box-shadow: 0 0 10px rgba(139,255,128,0.2); }
+            to { box-shadow: 0 0 20px rgba(139,255,128,0.4); }
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 0.3rem;
+            align-items: center;
+            padding: 0.5rem 0;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #8bff80;
+            animation: typingBounce 1.4s ease-in-out infinite both;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        .chat-input-area {
+            padding: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 20px;
+            background: rgba(255,255,255,0.06);
+            color: #e9ffe4;
+            outline: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .chat-input:focus {
+            border-color: #8bff80;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .chat-send-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8bff80, #30d060);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #081607;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .chat-send-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .voice-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.12);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8bff80;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .voice-btn:hover {
+            background: rgba(255,255,255,0.15);
+            transform: scale(1.05);
+        }
+
+        .voice-btn.listening {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+            animation: voicePulse 1s infinite;
+        }
+
+        @keyframes voicePulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+        }
+
+        .voice-waveform {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            flex-direction: row;
+            gap: 2px;
+            align-items: end;
+        }
+
+        .waveform-bar {
+            width: 3px;
+            height: 20px;
+            background: #8bff80;
+            border-radius: 2px;
+            animation: waveform 0.8s ease-in-out infinite;
+        }
+
+        .waveform-bar:nth-child(1) { animation-delay: 0s; }
+        .waveform-bar:nth-child(2) { animation-delay: 0.1s; }
+        .waveform-bar:nth-child(3) { animation-delay: 0.2s; }
+        .waveform-bar:nth-child(4) { animation-delay: 0.3s; }
+        .waveform-bar:nth-child(5) { animation-delay: 0.4s; }
+
+        @keyframes waveform {
+            0%, 100% { height: 10px; }
+            50% { height: 30px; }
+        }
+
+        .listening-indicator {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(8, 22, 11, 0.9);
+            color: #e9ffe4;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: none;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
         }
 
         .hero {
@@ -302,6 +716,74 @@
         .hero .particle:nth-child(7) { top: 55%; left: 16%; animation-duration: 8s; }
         .hero .particle:nth-child(8) { top: 68%; right: 26%; animation-duration: 7s; }
         .hero .particle:nth-child(9) { top: 31%; left: 70%; animation-duration: 11s; }
+
+        /* Floating agriculture icons */
+        .floating-icon {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.6;
+            animation: floatIcon 12s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .floating-icon:nth-child(1) { top: 15%; left: 10%; animation-delay: 0s; }
+        .floating-icon:nth-child(2) { top: 25%; right: 12%; animation-delay: 3s; }
+        .floating-icon:nth-child(3) { top: 45%; left: 8%; animation-delay: 6s; }
+        .floating-icon:nth-child(4) { top: 60%; right: 10%; animation-delay: 9s; }
+        .floating-icon:nth-child(5) { top: 75%; left: 15%; animation-delay: 12s; }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.4; }
+            25% { transform: translateY(-20px) rotate(5deg); opacity: 0.6; }
+            50% { transform: translateY(-10px) rotate(-5deg); opacity: 0.8; }
+            75% { transform: translateY(-25px) rotate(3deg); opacity: 0.6; }
+        }
+
+        /* AI pulse animations */
+        .ai-pulse {
+            animation: aiPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes aiPulse {
+            0%, 100% { 
+                box-shadow: 0 0 20px rgba(139, 255, 128, 0.3);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 40px rgba(139, 255, 128, 0.6);
+                transform: scale(1.05);
+            }
+        }
+
+        /* Fade-in effects */
+        .fade-in {
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dynamic weather animations */
+        .weather-animated {
+            animation: weatherFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes weatherFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Animated dashboard cards */
+        .card-animated {
+            transition: all 0.3s ease;
+        }
+
+        .card-animated:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
 
         @keyframes float {
             0%, 100% { transform: translateY(0); }
@@ -848,12 +1330,24 @@
     <nav class="navbar">
         <div class="brand"><span>AI</span>AgroDefence</div>
         <div class="nav-links">
-            <a href="#home">Home</a>
-            <a href="#advisor">Smart Advisor</a>
-            <a href="#risk">Risk Analysis</a>
-            <a href="#recommendations">Recommendations</a>
-            <a href="#dashboard">Dashboard</a>
-            <a href="#about">About</a>
+            <a href="#home" id="home-link">Home</a>
+            <a href="#advisor" id="advisor-link">Smart Advisor</a>
+            <a href="#risk" id="risk-link">Risk Analysis</a>
+            <a href="#recommendations" id="recommendations-link">Recommendations</a>
+            <a href="#dashboard" id="dashboard-link">Dashboard</a>
+            <a href="#about" id="about-link">About</a>
+            <div class="language-selector" id="languageSelector">
+                <span class="globe-icon">🌐</span>
+                <span class="current-lang" id="currentLang">English</span>
+                <div class="language-dropdown" id="languageDropdown">
+                    <a href="#" class="language-option active" data-lang="en">English</a>
+                    <a href="#" class="language-option" data-lang="hi">हिन्दी</a>
+                    <a href="#" class="language-option" data-lang="kn">ಕನ್ನಡ</a>
+                    <a href="#" class="language-option" data-lang="ta">தமிழ்</a>
+                    <a href="#" class="language-option" data-lang="te">తెలుగు</a>
+                    <a href="#" class="language-option" data-lang="ml">മലയാളം</a>
+                </div>
+            </div>
         </div>
     </nav>
 
@@ -877,11 +1371,11 @@
                     </div>
                 </div>
                 <div class="hero-visual">
-                    <div class="hero-card">
+                    <div class="hero-card card-animated">
                         <h3>Farming insights</h3>
                         <p>Dynamic climate signals and crop recommendation scores come together in a premium interface designed for modern agriculture.</p>
                     </div>
-                    <div class="hero-card">
+                    <div class="hero-card card-animated">
                         <h3>Climate shield dashboard</h3>
                         <p>See profit trends, rainfall pressure and survival rates in one place, with startup-grade analytics and animated visuals.</p>
                     </div>
@@ -896,6 +1390,11 @@
             <span class="particle"></span>
             <span class="particle"></span>
             <span class="particle"></span>
+            <div class="floating-icon">🚜</div>
+            <div class="floating-icon">🌻</div>
+            <div class="floating-icon">🌽</div>
+            <div class="floating-icon">🍎</div>
+            <div class="floating-icon">🌾</div>
         </section>
 
         <section id="advisor">
@@ -1127,12 +1626,2505 @@
         </div>
     </footer>
 
-    <script>
-        const getElement = id => document.getElementById(id);
+    <div class="ai-chatbot" id="aiChatbot">
+        <button class="chatbot-button pulse" id="chatbotButton">🤖</button>
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <div class="chatbot-title">
+                    <div class="ai-avatar">
+                        AI
+                        <div class="online-indicator"></div>
+                    </div>
+                    <span>Agro AI Assistant</span>
+                </div>
+                <button class="chatbot-close" id="chatbotClose">&times;</button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-message">
+                    <div class="message-avatar ai-avatar-small">AI</div>
+                    <div class="message-content message-ai">
+                        Hello! I'm your AI farming assistant. Ask me anything about crops, weather, irrigation, or farming tips! 🌾
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <button class="voice-btn" id="voiceBtn" title="Voice Input">🎤</button>
+                <input type="text" class="chat-input" id="chatInput" placeholder="Ask about farming...">
+                <button class="chat-send-btn" id="sendBtn">➤</button>
+            </div>
+        </div>
+        <div class="voice-waveform" id="voiceWaveform">
+            <div class="waveform-bar"></div>
+            <div class="waveform-bar"></div>
+            <div class="waveform-bar"></div>
+            <div class="waveform-bar"></div>
+            <div class="waveform-bar"></div>
+        </div>
+        <div class="listening-indicator" id="listeningIndicator">Listening...</div>
+    </div>
 
+    <script>
+        // ============================================================
+        // AGRO DEFENCE - COMPLETE PRODUCTION-QUALITY IMPLEMENTATION
+        // ============================================================
+        
+        const getElement = id => document.getElementById(id);
         const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
+        // WEATHER API CONFIGURATION
+        const WEATHER_API_KEY = 'b8ea404b0147910d6c436fa56cc553f0';
+        const DEFAULT_LOCATION = { lat: 20.5937, lon: 78.9629, name: 'Central India' };
+        
+        // ============================================================
+        // MULTI-LANGUAGE SUPPORT SYSTEM
+        // ============================================================
+        
+        const translations = {
+            en: {
+                home: "Home", smartAdvisor: "Smart Advisor", riskAnalysis: "Risk Analysis", 
+                recommendations: "Recommendations", dashboard: "Dashboard", about: "About",
+                heroTag: "AI climate intelligence for agriculture", 
+                heroTitle: "AI-Powered Climate Intelligence for Smarter Farming",
+                heroDesc: "AgroDefence helps farmers make climate-based decisions with predictive AI insights, adaptive crop advice, and weather-aware advisory dashboards.",
+                trySmartAdvisor: "Try Smart Advisor", exploreDashboard: "Explore Dashboard",
+                aiPredictLowerYield: "🤖 AI predicts 18% lower yield due to rising temperatures",
+                floodProbability: "🌊 Flood probability increased by 12% for low-lying fields",
+                detectingWeather: "Detecting local weather…",
+                smartSowingAdvisor: "Smart Sowing Advisor",
+                advisorDesc: "Use dynamic climate intelligence to choose sowing windows, irrigation levels, and fertilizer guidance tailored to your farm's conditions.",
+                inputClimateData: "Input climate & soil data",
+                temperature: "Temperature (°C)", rainfall: "Rainfall (mm)", soilMoisture: "Soil Moisture (%)",
+                humidity: "Humidity (%)", season: "Season",
+                rabi: "Rabi", kharif: "Kharif", zaid: "Zaid",
+                generateRecommendation: "Generate Recommendation",
+                liveClimateStatus: "Live climate status",
+                detectingLocalWeather: "Detecting local weather…",
+                autoDetectClimate: "Auto Detect Climate",
+                manualInput: "Manual Input",
+                aiRecommendation: "AI Recommendation", sowingGuidance: "Your sowing guidance",
+                enterValues: "Enter your climate values to receive a smart sowing window, irrigation guidance, fertilizer usage plan and AI-powered insights.",
+                bestSowingTime: "Best sowing time:",
+                irrigationLevel: "Irrigation level:",
+                fertilizerUsage: "Fertilizer usage:",
+                climateScore: "Climate score",
+                aiCropRiskPredictor: "AI Crop Risk Predictor",
+                riskDesc: "Simulated AI logic predicts crop risk levels across heat, drought, flood, and pest threats with confidence scoring.",
+                assessClimateRisk: "Assess climate risk",
+                windSpeed: "Wind Speed (km/h)",
+                predictRisk: "Predict Risk",
+                currentCropRiskLevels: "Current crop risk levels",
+                heatRisk: "Heat Risk", droughtRisk: "Drought Risk", floodRisk: "Flood Risk",
+                pestInfectionRisk: "Pest Infection Risk",
+                aiConfidenceLabel: "AI Confidence",
+                confidenceDesc: "Simulated model reliability based on climate trend analysis.",
+                adaptiveCropRecommendation: "Adaptive Crop Recommendation Engine",
+                recommendDesc: "Find climate-resilient crops matched to water availability, soil moisture and current season conditions with profitability and sustainability scoring.",
+                millet: "Millet", milletDesc: "Excellent drought resilience and low water dependency.",
+                rice: "Rice", riceDesc: "Best for high rain and irrigated plots.",
+                wheat: "Wheat", wheatDesc: "Strong in moderate climates and cooler seasons.",
+                sorghum: "Sorghum", sorghumDesc: "Heat-tolerant crop with strong survival potential.",
+                maize: "Maize", maizeDesc: "High yield potential with balanced moisture.",
+                pulses: "Pulses", pulsesDesc: "Water-efficient and soil-enriching crop option.",
+                match: "Match", sustainability: "Sustainability",
+                climateShieldDashboard: "ClimateShield Dashboard",
+                dashboardDesc: "Monitor agricultural profit trends, rainfall patterns, temperature rise, and crop survival performance in a premium analytics layout.",
+                profitTrend: "Profit Trend",
+                agriculturalProfitTrend: "Agricultural profit trend",
+                rainfallTrend: "Rainfall Trend",
+                rainfallClimatePressure: "Rainfall & climate pressure",
+                averageRainfall: "Average Rainfall",
+                temperatureRise: "Temperature Rise",
+                profitLoss: "Profit Loss",
+                cropSurvivalRate: "Crop Survival Rate",
+                aiClimateAlert: "AI Climate Alert",
+                climateAlertDesc: "AI predicts elevated flood risk for low-lying plots after an unusual 20% increase in rainfall intensity. Prioritize water channels and improve drainage for sensitive crops.",
+                farmingTip: "Farming Tip",
+                farmingTipDesc: "Shift to early morning irrigation and drought-tolerant millet varieties when soil moisture drops below 40% to preserve yield and water efficiency.",
+                aboutAgroDefence: "About AgroDefence",
+                aboutDesc: "AgroDefence is a premium AI climate agriculture platform designed to help farmers and agronomists navigate changing weather and maximize crop resilience.",
+                mission: "Mission",
+                missionDesc: "Empower climate-smart farming decisions with predictive models that turn weather data into practical sowing and risk management guidance.",
+                whatWeOffer: "What we offer",
+                offerDesc: "From smart sowing advisory to risk prediction and crop recommendations, AgroDefence blends AI simulation with a clean, investor-grade dashboard experience.",
+                newsletter: "Newsletter",
+                newsletterDesc: "Stay updated with the latest climate advisories and farm optimization insights.",
+                emailPlaceholder: "Enter your email",
+                subscribe: "Subscribe",
+                connect: "Connect",
+                copyright: "© 2026 AgroDefence. Built for climate-smart farming.",
+                backToTop: "Back to top",
+                agroAIAssistant: "Agro AI Assistant",
+                askAboutFarming: "Ask about farming...",
+                listening: "Listening...",
+                english: "English", hindi: "हिन्दी", kannada: "ಕನ್ನಡ",
+                tamil: "தமிழ்", telugu: "తెలుగు", malayalam: "മലയാളം"
+            },
+            hi: {
+                home: "होम", smartAdvisor: "स्मार्ट एडवाइजर", riskAnalysis: "जोखिम विश्लेषण",
+                recommendations: "सिफारिशें", dashboard: "डैशबोर्ड", about: "हमारे बारे में",
+                heroTag: "कृषि के लिए एआई जलवायु बुद्धिमत्ता",
+                heroTitle: "स्मार्ट खेती के लिए एआई-संचालित जलवायु बुद्धिमत्ता",
+                heroDesc: "एग्रो डिफेंस किसानों को भविष्यवाणीपूर्ण एआई अंतर्दृष्टि, अनुकूल फसल सलाह और मौसम-जागरूक सलाहकार डैशबोर्ड के साथ जलवायु-आधारित निर्णय लेने में मदद करता है।",
+                trySmartAdvisor: "स्मार्ट एडवाइजर आज़माएं", exploreDashboard: "डैशबोर्ड एक्सप्लोर करें",
+                aiPredictLowerYield: "🤖 एआई बढ़ती तापमान के कारण 18% कम उपज की भविष्यवाणी करता है",
+                floodProbability: "🌊 निचले इलाकों के लिए बाढ़ की संभावना 12% बढ़ गई है",
+                detectingWeather: "स्थानीय मौसम का पता लगाया जा रहा है…",
+                smartSowingAdvisor: "स्मार्ट बोआई एडवाइजर",
+                advisorDesc: "अपनी खेती की स्थितियों के अनुरूप बोआई विंडो, सिंचाई स्तर और उर्वरक मार्गदर्शन चुनने के लिए गतिशील जलवायु बुद्धिमत्ता का उपयोग करें।",
+                inputClimateData: "जलवायु और मिट्टी का डेटा इनपुट करें",
+                temperature: "तापमान (°C)", rainfall: "बारिश (mm)", soilMoisture: "मिट्टी की नमी (%)",
+                humidity: "नमी (%)", season: "मौसम",
+                rabi: "रबी", kharif: "खरीफ", zaid: "जायद",
+                generateRecommendation: "सिफारिश जनरेट करें",
+                liveClimateStatus: "लाइव जलवायु स्थिति",
+                detectingLocalWeather: "स्थानीय मौसम का पता लगाया जा रहा है…",
+                autoDetectClimate: "स्वचालित पहचान", manualInput: "मैनुअल इनपुट",
+                aiRecommendation: "एआई सिफारिश", sowingGuidance: "आपका बोआई मार्गदर्शन",
+                enterValues: "स्मार्ट बोआई विंडो, सिंचाई मार्गदर्शन, उर्वरक उपयोग योजना और एआई-संचालित अंतर्दृष्टि प्राप्त करने के लिए अपनी जलवायु मान दर्ज करें।",
+                bestSowingTime: "सर्वोत्तम बोआई समय:",
+                irrigationLevel: "सिंचाई स्तर:",
+                fertilizerUsage: "उर्वरक उपयोग:",
+                climateScore: "जलवायु स्कोर",
+                aiCropRiskPredictor: "एआई फसल जोखिम भविष्यवाणी",
+                riskDesc: "सिमुलेटेड एआई लॉजिक गर्मी, सूखे, बाढ़ और कीट खतरों में फसल जोखिम स्तर की भविष्यवाणी करता है।",
+                assessClimateRisk: "जलवायु जोखिम का आकलन करें",
+                windSpeed: "हवा की गति (km/h)",
+                predictRisk: "जोखिम की भविष्यवाणी करें",
+                currentCropRiskLevels: "वर्तमान फसल जोखिम स्तर",
+                heatRisk: "गर्मी जोखिम", droughtRisk: "सूखा जोखिम", floodRisk: "बाढ़ जोखिम",
+                pestInfectionRisk: "कीट संक्रमण जोखिम",
+                aiConfidenceLabel: "एआई विश्वास",
+                confidenceDesc: "जलवायु प्रवृत्ति विश्लेषण के आधार पर सिमुलेटेड मॉडल विश्वसनीयता।",
+                adaptiveCropRecommendation: "अनुकूल फसल सिफारिश इंजन",
+                recommendDesc: "लाभप्रदता और स्थिरता स्कोरिंग के साथ पानी की उपलब्धता, मिट्टी की नमी और वर्तमान मौसम स्थितियों से मेल खाने वाली जलवायु-लचीली फसलें खोजें।",
+                millet: "बाजरा", milletDesc: "उत्कृष्ट सूखा लचीलापन और कम पानी निर्भरता।",
+                rice: "चावल", riceDesc: "उच्च बारिश और सिंचित खेतों के लिए सबसे अच्छा।",
+                wheat: "गेहूं", wheatDesc: "मध्यम जलवायु और ठंडे मौसमों में मजबूत।",
+                sorghum: "ज्वार", sorghumDesc: "गर्मी सहिष्णु फसल जिसमें मजबूत अस्तित्व क्षमता है।",
+                maize: "मक्का", maizeDesc: "संतुलित नमी के साथ उच्च उपज क्षमता।",
+                pulses: "दालें", pulsesDesc: "जल-कुशल और मिट्टी-समृद्ध फसल विकल्प।",
+                match: "मैच", sustainability: "स्थिरता",
+                climateShieldDashboard: "क्लाइमेटशील्ड डैशबोर्ड",
+                dashboardDesc: "प्रीमियम एनालिटिक्स लेआउट में कृषि लाभ प्रवृत्तियों, बारिश पैटर्न, तापमान वृद्धि और फसल अस्तित्व प्रदर्शन की निगरानी करें।",
+                profitTrend: "लाभ प्रवृत्ति",
+                agriculturalProfitTrend: "कृषि लाभ प्रवृत्ति",
+                rainfallTrend: "बारिश प्रवृत्ति",
+                rainfallClimatePressure: "बारिश और जलवायु दबाव",
+                averageRainfall: "औसत बारिश",
+                temperatureRise: "तापमान वृद्धि",
+                profitLoss: "लाभ हानि",
+                cropSurvivalRate: "फसल अस्तित्व दर",
+                aiClimateAlert: "एआई जलवायु अलर्ट",
+                climateAlertDesc: "एआई बारिश तीव्रता में असामान्य 20% वृद्धि के बाद निचले खेतों के लिए बढ़े हुए बाढ़ जोखिम की भविष्यवाणी करता है।",
+                farmingTip: "खेती टिप",
+                farmingTipDesc: "मिट्टी की नमी 40% से नीचे गिरने पर सुबह की सिंचाई में बदलाव करें और सूखा-सहिष्णु बाजरा किस्मों का उपयोग करें।",
+                aboutAgroDefence: "एग्रो डिफेंस के बारे में",
+                aboutDesc: "एग्रो डिफेंस एक प्रीमियम एआई जलवायु कृषि प्लाटफॉर्म है जिसे किसानों और कृषि विशेषज्ञों को बदलते मौसम से नेविगेट करने में मदद करने के लिए डिज़ाइन किया गया है।",
+                mission: "मिशन",
+                missionDesc: "व्यावहारिक बोआई और जोखिम प्रबंधन मार्गदर्शन में जलवायु डेटा को बदलने वाले भविष्यवाणीपूर्ण मॉडलों के साथ जलवायु-स्मार्ट खेती निर्णयों को सशक्त बनाएं।",
+                whatWeOffer: "हम क्या ऑफर करते हैं",
+                offerDesc: "स्मार्ट बोआई सलाह से लेकर जोखिम भविष्यवाणी और फसल सिफारिशों तक, एग्रो डिफेंस एआई सिमुलेशन को एक क्लीन, इन्वेस्टर-ग्रेड डैशबोर्ड अनुभव के साथ जोड़ता है।",
+                newsletter: "न्यूज़लेटर",
+                newsletterDesc: "नवीनतम जलवायु सलाह और खेती अनुकूलन अंतर्दृष्टि से अपडेट रहें।",
+                emailPlaceholder: "अपना ईमेल दर्ज करें",
+                subscribe: "सब्स्क्राइब करें",
+                connect: "कनेक्ट करें",
+                copyright: "© 2026 एग्रो डिफेंस। जलवायु-स्मार्ट खेती के लिए निर्मित।",
+                backToTop: "शीर्ष पर वापस जाएं",
+                agroAIAssistant: "एग्रो एआई असिस्टेंट",
+                askAboutFarming: "खेती के बारे में पूछें...",
+                listening: "सुन रहा हूं...",
+                english: "English", hindi: "हिन्दी", kannada: "ಕನ್ನಡ",
+                tamil: "தமிழ்", telugu: "తెలుగు", malayalam: "മലയാളം"
+            },
+            kn: {
+                home: "ಮುಖ್ಯ ಪುಟ", smartAdvisor: "ಸ್ಮಾರ್ಟ್ ಸಲಹೆಗಾರ", riskAnalysis: "ಅಪಾಯ ವಿಶ್ಲೇಷಣೆ",
+                recommendations: "ಶಿಫಾರಸುಗಳು", dashboard: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್", about: "ನಮ್ಮ ಬಗ್ಗೆ",
+                heroTag: "ಕೃಷಿಗಾಗಿ AI ಜಲವಾಯು ಬುದ್ಧಿಮತ್ತೆ",
+                heroTitle: "ಸ್ಮಾರ್ಟ್ ಕೃಷಿಗಾಗಿ AI-ಚಾಲಿತ ಜಲವಾಯು ಬುದ್ಧಿಮತ್ತೆ",
+                heroDesc: "ಅಗ್ರೋ ಡಿಫೆನ್ಸ್ ಕೃಷಿಕರಿಗೆ ಭವಿಷ್ಯವಾಣಿ AI ಒಳನೋಟಗಳು, ಅನುಕೂಲ ಕೃಷಿ ಸಲಹೆ ಮತ್ತು ಹವಾಮಾನ-ಜಾಗೃತ ಸಲಹೆಗಾರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗಳೊಂದಿಗೆ ಜಲವಾಯು ಆಧಾರಿತ ನಿರ್ಧಾರಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.",
+                trySmartAdvisor: "ಸ್ಮಾರ್ಟ್ ಸಲಹೆಗಾರವನ್ನು ಪ್ರಯತ್ನಿಸಿ", exploreDashboard: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಅನ್ವೇಷಿಸಿ",
+                aiPredictLowerYield: "🤖 AI ಹೆಚ್ಚುತ್ತಿರುವ ತಾಪಮಾನದಿಂದಾಗಿ 18% ಕಡಿಮೆ ಉತ್ಪಾದನೆಯನ್ನು ಭವಿಷ್ಯವಾಣಿ ಮಾಡುತ್ತದೆ",
+                floodProbability: "🌊 ಕೆಳಗಿನ ಪ್ರದೇಶಗಳಿಗೆ ಪ್ರವಾಹದ ಸಾಧ್ಯತೆ 12% ಹೆಚ್ಚಾಗಿದೆ",
+                detectingWeather: "ಸ್ಥಳೀಯ ಹವಾಮಾನವನ್ನು ಪತ್ತೆ ಮಾಡುತ್ತಿದೆ…",
+                smartSowingAdvisor: "ಸ್ಮಾರ್ಟ್ ಬೀಜ ಬಿತ್ತನೆ ಸಲಹೆಗಾರ",
+                advisorDesc: "ನಿಮ್ಮ ಕೃಷಿ ಸ್ಥಿತಿಗಳಿಗೆ ಅನುಗುಣವಾಗಿ ಬೀಜ ಬಿತ್ತನೆ ವಿಂಡೋಗಳು, ನೀರಾವರಿ ಮಟ್ಟಗಳು ಮತ್ತು ಗೊಬ್ಬರ ಮಾರ್ಗದರ್ಶನವನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ಡೈನಾಮಿಕ್ ಜಲವಾಯು ಬುದ್ಧಿಮತ್ತೆಯನ್ನು ಬಳಸಿ.",
+                inputClimateData: "ಜಲವಾಯು ಮತ್ತು ಮಣ್ಣಿನ ಡೇಟಾವನ್ನು ಇನ್‌ಪುಟ್ ಮಾಡಿ",
+                temperature: "ತಾಪಮಾನ (°C)", rainfall: "ಮಳೆ (mm)", soilMoisture: "ಮಣ್ಣಿನ ತೇವಾಂಶ (%)",
+                humidity: "ಆರ್ದ್ರತೆ (%)", season: "ಕಾಲ",
+                rabi: "ರಬಿ", kharif: "ಖರೀಫ್", zaid: "ಜೈದ್",
+                generateRecommendation: "ಶಿಫಾರಸು ಉತ್ಪಾದಿಸಿ",
+                liveClimateStatus: "ಲೈವ್ ಜಲವಾಯು ಸ್ಥಿತಿ",
+                detectingLocalWeather: "ಸ್ಥಳೀಯ ಹವಾಮಾನವನ್ನು ಪತ್ತೆ ಮಾಡುತ್ತಿದೆ…",
+                autoDetectClimate: "ಸ್ವಯಂ ಪತ್ತೆ", manualInput: "ಕೈಯಿಂದ ಇನ್‌ಪುಟ್",
+                aiRecommendation: "AI ಶಿಫಾರಸು", sowingGuidance: "ನಿಮ್ಮ ಬೀಜ ಬಿತ್ತನೆ ಮಾರ್ಗದರ್ಶನ",
+                enterValues: "ಸ್ಮಾರ್ಟ್ ಬೀಜ ಬಿತ್ತನೆ ವಿಂಡೋ, ನೀರಾವರಿ ಮಾರ್ಗದರ್ಶನ, ಗೊಬ್ಬರ ಬಳಕೆ ಯೋಜನೆ ಮತ್ತು AI-ಚಾಲಿತ ಒಳನೋಟಗಳನ್ನು ಪಡೆಯಲು ನಿಮ್ಮ ಜಲವಾಯು ಮೌಲ್ಯಗಳನ್ನು ನಮೂದಿಸಿ।",
+                bestSowingTime: "ಉತ್ತಮ ಬೀಜ ಬಿತ್ತನೆ ಸಮಯ:",
+                irrigationLevel: "ನೀರಾವರಿ ಮಟ್ಟ:",
+                fertilizerUsage: "ಗೊಬ್ಬರ ಬಳಕೆ:",
+                climateScore: "ಜಲವಾಯು ಸ್ಕೋರ್",
+                aiCropRiskPredictor: "AI ಕೃಷಿ ಅಪಾಯ ಭವಿಷ್ಯವಾಣಿ",
+                riskDesc: "ಸಿಮ್ಯುಲೇಟೆಡ್ AI ಲಾಜಿಕ್ ಶಾಖ, ಒಣಗುವಿಕೆ, ಪ್ರವಾಹ ಮತ್ತು ಕೀಟ ಅಪಾಯಗಳಲ್ಲಿ ಕೃಷಿ ಅಪಾಯ ಮಟ್ಟಗಳನ್ನು ಭವಿಷ್ಯವಾಣಿ ಮಾಡುತ್ತದೆ।",
+                assessClimateRisk: "ಜಲವಾಯು ಅಪಾಯವನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡಿ",
+                windSpeed: "ಗಾಳಿಯ ವೇಗ (km/h)",
+                predictRisk: "ಅಪಾಯವನ್ನು ಭವಿಷ್ಯವಾಣಿ ಮಾಡಿ",
+                currentCropRiskLevels: "ಪ್ರಸ್ತುತ ಕೃಷಿ ಅಪಾಯ ಮಟ್ಟಗಳು",
+                heatRisk: "ಶಾಖ ಅಪಾಯ", droughtRisk: "ಒಣಗುವಿಕೆ ಅಪಾಯ", floodRisk: "ಪ್ರವಾಹ ಅಪಾಯ",
+                pestInfectionRisk: "ಕೀಟ ಸೋಂಕು ಅಪಾಯ",
+                aiConfidenceLabel: "AI ನಂಬಿಕೆ",
+                confidenceDesc: "ಜಲವಾಯು ಪ್ರವೃತ್ತಿ ವಿಶ್ಲೇಷಣೆಯ ಆಧಾರದ ಮೇಲೆ ಸಿಮ್ಯುಲೇಟೆಡ್ ಮಾಡೆಲ್ ವಿಶ್ವಾಸಾರ್ಹತೆ।",
+                adaptiveCropRecommendation: "ಅನುಕೂಲ ಕೃಷಿ ಶಿಫಾರಸು ಎಂಜಿನ್",
+                recommendDesc: "ಲಾಭೋ orientation ಮತ್ತು ಸುಸ್ಥಿರತೆ ಸ್ಕೋರಿಂಗ್‌ನೊಂದಿಗೆ ನೀರಿನ ಲಭ್ಯತೆ, ಮಣ್ಣಿನ ತೇವಾಂಶ ಮತ್ತು ಪ್ರಸ್ತುತ ಕಾಲ ಸ್ಥಿತಿಗಳಿಗೆ ಹೊಂದಿಕೆಯಾಗುವ ಜಲವಾಯು-ಸ್ಥಿರ ಕೃಷಿಗಳನ್ನು ಹುಡುಕಿ।",
+                millet: "ರಾಗಿ", milletDesc: "ಅತ್ಯುತ್ತಮ ಒಣಗುವಿಕೆ ಸ್ಥಿರತೆ ಮತ್ತು ಕಡಿಮೆ ನೀರ ಅವಲಂಬನೆ।",
+                rice: "ಅಕ್ಕಿ", riceDesc: "ಹೆಚ್ಚಿನ ಮಳೆ ಮತ್ತು ನೀರಾವರಿ ಜಮೀನುಗಳಿಗೆ ಉತ್ತಮ।",
+                wheat: "ಗೋಧಿ", wheatDesc: "ಮಧ್ಯಮ ಜಲವಾಯು ಮತ್ತು ತಣ್ಣನೆಯ ಕಾಲಗಳಲ್ಲಿ ಬಲವಾದ।",
+                sorghum: "ಜೋಳ", sorghumDesc: "ಶಾಖ ಸಹಿಷ್ಣು ಕೃಷಿ ಬಲವಾದ ಅಸ್ತಿತ್ವ ಸಾಮರ್ಥ್ಯದೊಂದಿಗೆ।",
+                maize: "ಮೆಕ್ಕೆಜೋಳ", maizeDesc: "ಸಮತೋಲಿತ ತೇವಾಂಶದೊಂದಿಗೆ ಹೆಚ್ಚಿನ ಉತ್ಪಾದನೆ ಸಾಮರ್ಥ್ಯ।",
+                pulses: "ಹತ್ತಿ ಕಾಳುಗಳು", pulsesDesc: "ನೀರ-ಕುಶಲ ಮತ್ತು ಮಣ್ಣ್-ಸಮ್ಪನ್ನ ಕೃಷಿ ಆಯ್ಕೆ।",
+                match: "ಹೊಂದಾಣಿಕೆ", sustainability: "ಸುಸ್ಥಿರತೆ",
+                climateShieldDashboard: "ಕ್ಲೈಮೇಟ್ ಶೀಲ್ಡ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+                dashboardDesc: "ಪ್ರೀಮಿಯಂ ಅನಲಿಟಿಕ್ಸ್ ಲೇಔಟ್‌ನಲ್ಲಿ ಕೃಷಿ ಲಾಭ ಪ್ರವೃತ್ತಿಗಳು, ಮಳೆ ಮಾದರಿಗಳು, ತಾಪಮಾನ ಹೆಚ್ಚಳ ಮತ್ತು ಕೃಷಿ ಅಸ್ತಿತ್ವ ಕಾರ್ಯಕ್ಷಮತೆಯನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ।",
+                profitTrend: "ಲಾಭ ಪ್ರವೃತ್ತಿ",
+                agriculturalProfitTrend: "ಕೃಷಿ ಲಾಭ ಪ್ರವೃತ್ತಿ",
+                rainfallTrend: "ಮಳೆ ಪ್ರವೃತ್ತಿ",
+                rainfallClimatePressure: "ಮಳೆ ಮತ್ತು ಜಲವಾಯು ಒತ್ತಡ",
+                averageRainfall: "ಸರಾಸರಿ ಮಳೆ",
+                temperatureRise: "ತಾಪಮಾನ ಹೆಚ್ಚಳ",
+                profitLoss: "ಲಾಭ ನಷ್ಟ",
+                cropSurvivalRate: "ಕೃಷಿ ಅಸ್ತಿತ್ವ ದರ",
+                aiClimateAlert: "AI ಜಲವಾಯು ಎಚ್ಚರಿಕೆ",
+                climateAlertDesc: "AI ಮಳೆ ತೀವ್ರತೆಯಲ್ಲಿ ಅಸಾಮಾನ್ಯ 20% ಹೆಚ್ಚಳದ ನಂತರ ಕೆಳಗಿನ ಜಮೀನುಗಳಿಗೆ ಹೆಚ್ಚಿದ ಪ್ರವಾಹ ಅಪಾಯವನ್ನು ಭವಿಷ್ಯವಾಣಿ ಮಾಡುತ್ತದೆ।",
+                farmingTip: "ಕೃಷಿ ಸಲಹೆ",
+                farmingTipDesc: "ಮಣ್ಣಿನ ತೇವಾಂಶ 40% ಕೆಳಗೆ ಇಳಿದಾಗ ಬೆಳಗ್ಗೆ ನೀರಾವರಿಗೆ ಬದಲಾಯಿಸಿ ಮತ್ತು ಒಣಗುವಿಕೆ-ಸಹಿಷ್ಣು ರಾಗಿ ಜಾತಿಗಳನ್ನು ಬಳಸಿ।",
+                aboutAgroDefence: "ಅಗ್ರೋ ಡಿಫೆನ್ಸ್ ಬಗ್ಗೆ",
+                aboutDesc: "ಅಗ್ರೋ ಡಿಫೆನ್ಸ್ ಕೃಷಿಕರು ಮತ್ತು ಕೃಷಿ ತಜ್ಞರು ಬದಲಾಯಿಸುತ್ತಿರುವ ಹವಾಮಾನವನ್ನು ನ್ಯಾವಿಗೇಟ್ ಮಾಡಲು ಮತ್ತು ಕೃಷಿ ಸ್ಥಿರತೆಯನ್ನು ಗರಿಷ್ಠಗೊಳಿಸಲು ಸಹಾಯ ಮಾಡುವ ಪ್ರೀಮಿಯಂ AI ಜಲವಾಯು ಕೃಷಿ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಆಗಿದೆ।",
+                mission: "ಧ್ಯೇಯ",
+                missionDesc: "ವ್ಯಾವಹಾರಿಕ ಬೀಜ ಬಿತ್ತನೆ ಮತ್ತು ಅಪಾಯ ನಿರ್ವಹಣೆ ಮಾರ್ಗದರ್ಶನದಲ್ಲಿ ಜಲವಾಯು ಡೇಟಾವನ್ನು ಬದಲಾಯಿಸುವ ಭವಿಷ್ಯವಾಣಿ ಮಾಡೆಲ್‌ಗಳೊಂದಿಗೆ ಜಲವಾಯು-ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ನಿರ್ಧಾರಗಳನ್ನು ಶಕ್ತಿಗೊಳಿಸಿ।",
+                whatWeOffer: "ನಾವು ಏನು ನೀಡುತ್ತೇವೆ",
+                offerDesc: "ಸ್ಮಾರ್ಟ್ ಬೀಜ ಬಿತ್ತನೆ ಸಲಹೆಯಿಂದ ಅಪಾಯ ಭವಿಷ್ಯವಾಣಿ ಮತ್ತು ಕೃಷಿ ಶಿಫಾರಸುಗಳವರೆಗೆ, ಅಗ್ರೋ ಡಿಫೆನ್ಸ್ AI ಸಿಮ್ಯುಲೇಶನ್ ಅನ್ನು ಕ್ಲೀನ್, ಇನ್ವೆಸ್ಟರ್-ಗ್ರೇಡ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಅನುಭವದೊಂದಿಗೆ ಬ್ಲೆಂಡ್ ಮಾಡುತ್ತದೆ।",
+                newsletter: "ಸುದ್ದಿಪತ್ರಿಕೆ",
+                newsletterDesc: "ಇತ್ತೀಚಿನ ಜಲವಾಯು ಸಲಹೆಗಳು ಮತ್ತು ಕೃಷಿ ಆಪ್ಟಿಮೈಸೇಶನ್ ಒಳನೋಟಗಳಿಂದ ಅಪ್‌ಡೇಟ್ ಆಗಿರಿ।",
+                emailPlaceholder: "ನಿಮ್ಮ ಇಮೇಲ್ ಅನ್ನು ನಮೂದಿಸಿ",
+                subscribe: "ಚಂದಾದಾರಿಕೆ ಮಾಡಿ",
+                connect: "ಸಂಪರ್ಕಿಸಿ",
+                copyright: "© 2026 ಅಗ್ರೋ ಡಿಫೆನ್ಸ್. ಜಲವಾಯು-ಸ್ಮಾರ್ಟ್ ಕೃಷಿಗಾಗಿ ನಿರ್ಮಿಸಲಾಗಿದೆ.",
+                backToTop: "ಮೇಲಕ್ಕೆ ಹಿಂತಿರುಗಿ",
+                agroAIAssistant: "ಅಗ್ರೋ AI ಸಹಾಯಕ",
+                askAboutFarming: "ಕೃಷಿ ಬಗ್ಗೆ ಕೇಳಿ...",
+                listening: "ಕೇಳುತ್ತಿದ್ದೇನೆ...",
+                english: "English", hindi: "हिन्दी", kannada: "ಕನ್ನಡ",
+                tamil: "தமிழ்", telugu: "తెలుగు", malayalam: "മലയാളം"
+            },
+            ta: {
+                home: "முகப்பு", smartAdvisor: "ஸ்மார்ட் ஆலோசகர்", riskAnalysis: "அபாய பகுப்பாய்வு",
+                recommendations: "பரிந்துரைகள்", dashboard: "டாஷ்போர்டு", about: "எங்களைப் பற்றி",
+                heroTag: "விவசாயத்திற்கான AI காலநிலை புத்திசாலித்தனம்",
+                heroTitle: "ஸ்மார்ட் விவசாயத்திற்கான AI-இயக்கப்படும் காலநிலை புத்திசாலித்தனம்",
+                heroDesc: "அக்ரோ டிஃபென்ஸ் விவசாயிகளுக்கு காலநிலை அடிப்படையிலான முடிவுகளை எடுக்க உதவுகிறது முன்கணிப்பு AI நுண்ணறிவுகள், தகவமைக்கும் பயிர் ஆலோசனை மற்றும் வானிலை-விழிப்புணர்வு ஆலோசகர் டாஷ்போர்டுகளுடன்.",
+                trySmartAdvisor: "ஸ்மார்ட் ஆலோசகரை முயற்சிக்கவும்", exploreDashboard: "டாஷ்போர்டை ஆராயவும்",
+                aiPredictLowerYield: "🤖 AI அதிகரிக்கும் வெப்பநிலையால் 18% குறைந்த விளைச்சலை முன்கணிக்கிறது",
+                floodProbability: "🌊 குறைந்த பகுதிகளுக்கு வெள்ள அபாயம் 12% அதிகரித்துள்ளது",
+                detectingWeather: "உள்ளூரி வானிலையை கண்டறிவது…",
+                smartSowingAdvisor: "ஸ்மார்ட் விதைப்பு ஆலோசகர்",
+                advisorDesc: "உங்கள் விவசாய நிலைமைகளுக்கு ஏற்ற விதைப்பு சாளரங்கள், நீர்ப்பாசன நிலைகள் மற்றும் உர ஆலோசனையை தேர்ந்தெடுக்க டைனமிக் காலநிலை புத்திசாலித்தனத்தைப் பயன்படுத்தவும்.",
+                inputClimateData: "காலநிலை மற்றும் மண் தரவை உள்ளீடு செய்யவும்",
+                temperature: "வெப்பநிலை (°C)", rainfall: "மழை (mm)", soilMoisture: "மண் ஈரப்பதம் (%)",
+                humidity: "ஈரப்பதம் (%)", season: "பருவம்",
+                rabi: "ராபி", kharif: "கரிஃப்", zaid: "ஜைத்",
+                generateRecommendation: "பரிந்துரையை உருவாக்கு",
+                liveClimateStatus: "நேரடி காலநிலை நிலை",
+                detectingLocalWeather: "உள்ளூரி வானிலையை கண்டறிவது…",
+                autoDetectClimate: "தானியங்கி கண்டறிய", manualInput: "கையேடு உள்ளீட்டு",
+                aiRecommendation: "AI பரிந்துரை", sowingGuidance: "உங்கள் விதைப்பு வழிகாட்டி",
+                enterValues: "ஸ்மார்ட் விதைப்பு சாளரம், நீர்ப்பாசன வழிகாட்டி, உர பயன்பாட்டுத் திட்டம் மற்றும் AI-இயக்கப்படும் நுண்ணறிவுகளைப் பெற உங்கள் காலநிலை மதிப்புகளை உள்ளீடு செய்யவும்.",
+                bestSowingTime: "சிறந்த விதைப்பு நேரம்:",
+                irrigationLevel: "நீர்ப்பாசன நிலை:",
+                fertilizerUsage: "உர பயன்பாடு:",
+                climateScore: "காலநிலை மதிப்பெண்",
+                aiCropRiskPredictor: "AI பயிர் அபாய முன்கணிப்பு",
+                riskDesc: "சிமுலேட்டட் AI லாஜிக் வெப்பம், வறட்சி, வெள்ளம் மற்றும் பூச்சி அபாயங்களில் பயிர் அபாய நிலைகளை முன்கணிக்கிறது।",
+                assessClimateRisk: "காலநிலை அபாயத்தை மதிப்பிடு",
+                windSpeed: "காற்று விரைவு (km/h)",
+                predictRisk: "அபாயத்தை முன்கணி",
+                currentCropRiskLevels: "தற்போதைய பயிர் அபாய நிலைகள்",
+                heatRisk: "வெப்ப அபாயம்", droughtRisk: "வறட்சி அபாயம்", floodRisk: "வெள்ள அபாயம்",
+                pestInfectionRisk: "பூச்சி தொற்று அபாயம்",
+                aiConfidenceLabel: "AI நம்பிக்கை",
+                confidenceDesc: "காலநிலை போக்கு பகுப்பாய்வின் அடிப்படையில் சிமுலேட்டட் மாடல் நம்பகத்தன்மை।",
+                adaptiveCropRecommendation: "தகவமைக்கும் பயிர் பரிந்துரை இயந்திரம்",
+                recommendDesc: "லாபம் மற்றும் நிலைத்தன்மை மதிப்பெண்ணுடன் நீர் கிடைப்பு, மண் ஈரப்பதம் மற்றும் தற்போதைய பருவ நிலைமைகளுக்கு பொருந்தும் காலநிலை-உறுதியான பயிர்களைக் கண்டறியவும்.",
+                millet: "கம்பு", milletDesc: "சிறந்த வறட்சி உறுதித்தன்மை மற்றும் குறைந்த நீர் சார்பு।",
+                rice: "அரிசி", riceDesc: "அதிக மழை மற்றும் நீர்ப்பாசன நிலங்களுக்கு சிறந்தது।",
+                wheat: "கோதுமை", wheatDesc: "மிதமான காலநிலை மற்றும் ஆறுதல் மெய்ய பக்கம்.",
+                sorghum: "சோளம்", sorghumDesc: "வெப்பம் தாங்கும் பயிர் வலிமையான உயிர்வாழும் திறனுடன்।",
+                maize: "சோளம்", maizeDesc: "சமநிலை ஈரப்பதத்துடன் அதிக விளைச்சல் திறன்।",
+                pulses: "பருப்பு வகைகள்", pulsesDesc: "நீர்-திறமையான மற்றும் மண்-செழிப்பான பயிர் விருப்பம்।",
+                match: "பொருத்தம்", sustainability: "நிலைத்தன்மை",
+                climateShieldDashboard: "கிளைமேட் ஷீல்ட் டாஷ்போர்டு",
+                dashboardDesc: "பிரீமியம் அனலிட்டிக்ஸ் அமைப்பில் விவசாய லாப போக்குகள், மழை முறைகள், வெப்பநிலை அதிகரிப்பு மற்றும் பயிர் உயிர்வாழும் செயல்திறனை கண்காணிக்கவும்.",
+                profitTrend: "லாப போக்கு",
+                agriculturalProfitTrend: "விவசாய லாப போக்கு",
+                rainfallTrend: "மழை போக்கு",
+                rainfallClimatePressure: "மழை மற்றும் காலநிலை அழுத்தம்",
+                averageRainfall: "சராசரி மழை",
+                temperatureRise: "வெப்பநிலை அதிகரிப்பு",
+                profitLoss: "லாப இழப்பு",
+                cropSurvivalRate: "பயிர் உயிர்வாழும் விகிதம்",
+                aiClimateAlert: "AI காலநிலை எச்சரிக்கை",
+                climateAlertDesc: "AI மழை தீவிரத்தில் அசாதாரண 20% அதிகரிப்புக்குப் பிறகு குறைந்த நிலங்களுக்கு அதிகரித்த வெள்ள அபாயத்தை முன்கணிக்கிறது।",
+                farmingTip: "விவசாய உதவிக்குறிப்பு",
+                farmingTipDesc: "மண் ஈரப்பதம் 40% குறைவாக இருக்கும்போது காலை நீர்ப்பாசனத்திற்கு மாற்றி வறட்சி-தாங்கும் கம்பு வகைகளைப் பயன்படுத்தி விளைச்சலைப் பாதுகாக்கவும்।",
+                aboutAgroDefence: "அக்ரோ டிஃபென்ஸ் பற்றி",
+                aboutDesc: "அக்ரோ டிஃபென்ஸ் விவசாயிகள் மற்றும் விவசாய நிபுணர்கள் மாறும் வானிலையை வழிநடத்தவும் பயிர் உறுதித்தன்மையை அதிகப்படுத்தவும் உதவும் பிரீமியம் AI காலநிலை விவசாய தளமாகும்.",
+                mission: "நோக்கம்",
+                missionDesc: "நடைமுறை விதைப்பு மற்றும் அபாய மேலாண்மை வழிகாட்டலில் காலநிலை தரவை மாற்றும் முன்கணிப்பு மாடல்களுடன் காலநிலை-ஸ்மார்ட் விவசாய முடிவுகளை மேம்படுத்தவும்.",
+                whatWeOffer: "நாங்கள் வழங்குவது",
+                offerDesc: "ஸ்மார்ட் விதைப்பு ஆலோசனையிலிருந்து அபாய முன்கணிப்பு மற்றும் பயிர் பரிந்துரைகள் வரை, அக்ரோ டிஃபென்ஸ் AI சிமுலேஷனை ஒரு தூய்மையான, முதலீட்டாளர்-தர டாஷ்போர்டு அனுபவத்துடன் இணைக்கிறது.",
+                newsletter: "செய்திமடல்",
+                newsletterDesc: "சமீபத்திய காலநிலை ஆலோசனைகள் மற்றும் விவசாய மேம்பாட்டு நுண்ணறிவுகளிலிருந்து புதுப்பிக்கப்பட்டிருங்கள்.",
+                emailPlaceholder: "உங்கள் மின்னஞ்சலை உள்ளீடு செய்யவும்",
+                subscribe: "குழுசேரவும்",
+                connect: "இணைக்கவும்",
+                copyright: "© 2026 அக்ரோ டிஃபென்ஸ். காலநிலை-ஸ்மார்ட் விவசாயத்திற்காக கட்டப்பட்டது.",
+                backToTop: "மேலே செல்ல",
+                agroAIAssistant: "அக்ரோ AI உதவியாளர்",
+                askAboutFarming: "விவசாயத்தைப் பற்றி கேளுங்கள்...",
+                listening: "கேட்கிறேன்...",
+                english: "English", hindi: "हिन्दी", kannada: "ಕನ್ನಡ",
+                tamil: "தமிழ்", telugu: "తెలుగు", malayalam: "മലയാളം"
+            },
+            te: {
+                home: "హోమ్", smartAdvisor: "స్మార్ట్ అడ్వైజర్", riskAnalysis: "రిస్క్ విశ్లేషణ",
+                recommendations: "సిఫార్సులు", dashboard: "డ్యాష్‌బోర్డ్", about: "మా గురించి",
+                heroTag: "వ్యవసాయం కోసం AI వాతావరణ బుద్ధిమత్త",
+                heroTitle: "స్మార్ట్ వ్యవసాయం కోసం AI-డ్రైవ్ చేసిన వాతావరణ బుద్ధిమత్త",
+                heroDesc: "అగ్రో డిఫెన్స్ వ్యవసాయదారులకు వాతావరణ ఆధారిత నిర్ణయాలు తీసుకోవడంలో సహాయపడుతుంది భవిష్యత్తు AI అంతర్దృష్టులు, అనుకూల పంట సలహాలు మరియు వాతావరణ-అవగాహన అడ్వైజర్ డ్యాష్‌బోర్డ్‌లతో.",
+                trySmartAdvisor: "స్మార్ట్ అడ్వైజర్‌ను ప్రయత్నించండి", exploreDashboard: "డ్యాష్‌బోర్డ్‌ను అన్వేషించండి",
+                aiPredictLowerYield: "🤖 AI పెరుగుతున్న ఉష్ణోగ్రత వల్ల 18% తక్కువ దిగుబడిని అంచనా వేస్తుంది",
+                floodProbability: "🌊 దిగువ ప్రాంతాలకు వరిగా అవకాశం 12% పెరిగింది",
+                detectingWeather: "స్థానిక వాతావరణాన్ని గుర్తించడం…",
+                smartSowingAdvisor: "స్మార్ట్ విత్తన సలహాదారు",
+                advisorDesc: "మీ వ్యవసాయ పరిస్థితులకు అనుగుణంగా విత్తన విండోలు, నీటిపారుదల స్థాయిలు మరియు ఎరువు మార్గదర్శకత్వాన్ని ఎంచుకోవడానికి డైనమిక్ వాతావరణ బుద్ధిమత్తను ఉపయోగించండి।",
+                inputClimateData: "వాతావరణ మరియు మట్టి డేటాను ఇన్‌పుట్ చేయండి",
+                temperature: "ఉష్ణోగ్రత (°C)", rainfall: "వర్షం (mm)", soilMoisture: "మట్టి తేమ (%)",
+                humidity: "తేమ (%)", season: "కాలం",
+                rabi: "రాబీ", kharif: "ఖరీఫ్", zaid: "జైద్",
+                generateRecommendation: "సిఫార్సు రూపొందించు",
+                liveClimateStatus: "ప్రత్యక్ష వాతావరణ స్థితి",
+                detectingLocalWeather: "స్థానిక వాతావరణాన్ని గుర్తించడం…",
+                autoDetectClimate: "స్వయంచాలక గుర్తించు", manualInput: "మానవ ఇన్‌పుట్",
+                aiRecommendation: "AI సిఫార్సు", sowingGuidance: "మీ విత్తన మార్గదర్శకత్వం",
+                enterValues: "స్మార్ట్ విత్తన విండో, నీటిపారుదల మార్గదర్శకత్వం, ఎరువు వినియోగ ప్రణాళిక మరియు AI-డ్రైవ్ చేసిన అంతర్దృష్టులను పొందడానికి మీ వాతావరణ విలువలను నమోదు చేయండి।",
+                bestSowingTime: "ఉత్తమ విత్తన సమయం:",
+                irrigationLevel: "నీటిపారుదల స్థాయి:",
+                fertilizerUsage: "ఎరువు వినియోగం:",
+                climateScore: "వాతావరణ స్కోర్",
+                aiCropRiskPredictor: "AI పంట రిస్క్ అంచనా",
+                riskDesc: "సిమ్యులేటెడ్ AI లాజిక్ వేడి, ఎండ, వరిగా మరియు కీటక అపాయాలలో పంట రిస్క్ స్థాయిలను అంచనా వేస్తుంది।",
+                assessClimateRisk: "వాతావరణ రిస్క్‌ను మూల్యాంకనం చేయండి",
+                windSpeed: "గాలి వేగం (km/h)",
+                predictRisk: "రిస్క్‌ను అంచనా వేయండి",
+                currentCropRiskLevels: "ప్రస్తుత పంట రిస్క్ స్థాయిలు",
+                heatRisk: "వేడి రిస్క్", droughtRisk: "ఎండ రిస్క్", floodRisk: "వరిగా రిస్క్",
+                pestInfectionRisk: "కీటక సంక్రమణ రిస్క్",
+                aiConfidenceLabel: "AI నమ్మకం",
+                confidenceDesc: "వాతావరణ ట్రెండ్ విశ్లేషణ ఆధారంగా సిమ్యులేటెడ్ మోడల్ విశ్వసనీయత.",
+                adaptiveCropRecommendation: "అనుకూల పంట సిఫార్సు ఇంజిన్",
+                recommendDesc: "లాభం మరియు స్థిరత్వ స్కోరింగ్‌తో నీటి లభ్యత, మట్టి తేమ మరియు ప్రస్తుత కాలం పరిస్థితులకు సరిపోలే వాతావరణ-స్థిర పంటలను కనుగొనండి।",
+                millet: "జొన్నలు", milletDesc: "అద్భుతమైన ఎండ స్థిరత్వం మరియు తక్కువ నీటి ఆధారం।",
+                rice: "వరిగా", riceDesc: "అధిక వర్షం మరియు నీటిపారుదల పొలాలకు ఉత్తమం।",
+                wheat: "గోధుమలు", wheatDesc: "మధ్యస్థ వాతావరణ మరియు చల్లని కాలాలలో బలంగా ఉంటుంది।",
+                sorghum: "జొన్న", sorghumDesc: "వేడి సహించే పంట బలమైన అస్తిత్వ సామర్థ్యంతో।",
+                maize: "మొక్కజొన్న", maizeDesc: "సమతుల్య తేమతో అధిక దిగుబడి సామర్థ్యం।",
+                pulses: "పప్పులు", pulsesDesc: "నీటి-సమర్థవంతమైన మరియు మట్టి-సంపన్న పంట ఎంపిక।",
+                match: "సరిపోలిక", sustainability: "స్థిరత్వం",
+                climateShieldDashboard: "క్లైమేట్ షీల్డ్ డ్యాష్‌బోర్డ్",
+                dashboardDesc: "ప్రీమియం అనలిటిక్స్ లేఅవుట్‌లో వ్యవసాయ లాభ ట్రెండ్‌లు, వర్షం నమూనాలు, ఉష్ణోగ్రత పెరుగుదల మరియు పంట అస్తిత్వ పనితీరును పర్యవేక్షించండి.",
+                profitTrend: "లాభ ట్రెండ్",
+                agriculturalProfitTrend: "వ్యవసాయ లాభ ట్రెండ్",
+                rainfallTrend: "వర్షం ట్రెండ్",
+                rainfallClimatePressure: "వర్షం మరియు వాతావరణ ఒత్తిడి",
+                averageRainfall: "సగటు వర్షం",
+                temperatureRise: "ఉష్ణోగ్రత పెరుగుదల",
+                profitLoss: "లాభ నష్టం",
+                cropSurvivalRate: "పంట అస్తిత్వ రేటు",
+                aiClimateAlert: "AI వాతావరణ హెచ్చరిక",
+                climateAlertDesc: "AI వర్షం తీవ్రతలో అసాధారణ 20% పెరుగుదల తర్వాత దిగువ పొలాలకు పెరిగిన వరిగా అపాయాన్ని అంచనా వేస్తుంది।",
+                farmingTip: "వ్యవసాయ చిట్కా",
+                farmingTipDesc: "మట్టి తేమ 40% కంటే తగ్గినప్పుడు ఉదయం నీటిపారుదలకు మారండి మరియు ఎండ-సహించే జొన్నలు రకాలను ఉపయోగించి దిగుబడిని రక్షించండి।",
+                aboutAgroDefence: "అగ్రో డిఫెన్స్ గురించి",
+                aboutDesc: "అగ్రో డిఫెన్స్ మారుతున్న వాతావరణాన్ని నావిగేట్ చేయడంలో మరియు పంట స్థిరత్వాన్ని గరిష్టం చేయడంలో సహాయపడే ప్రీమియం AI వాతావరణ వ్యవసాయ ప్లాట్‌ఫారమ్.",
+                mission: "మిషన్",
+                missionDesc: "ప్రాక్టికల్ విత్తన మరియు రిస్క్ మేనేజ్‌మెంట్ గైడెన్స్‌లో వాతావరణ డేటాను మార్చే భవిష్యత్తు మోడల్‌లతో వాతావరణ-స్మార్ట్ వ్యవసాయ నిర్ణయాలను శక్తివంతం చేయండి.",
+                whatWeOffer: "మేము అందించేది",
+                offerDesc: "స్మార్ట్ విత్తన సలహా నుండి రిస్క్ అంచనా మరియు పంట సిఫార్సుల వరకు, అగ్రో డిఫెన్స్ AI సిమ్యులేషన్‌ను క్లీన్, ఇన్వెస్టర్-గ్రేడ్ డ్యాష్‌బోర్డ్ అనుభవంతో మిశ్రమం చేస్తుంది.",
+                newsletter: "న్యూస్‌లెటర్",
+                newsletterDesc: "తాజా వాతావరణ సలహాలు మరియు వ్యవసాయ ఆప్టిమైజేషన్ అంతర్దృష్టులతో అప్‌డేట్ అవ్వండి.",
+                emailPlaceholder: "మీ ఇమెయిల్‌ను నమోదు చేయండి",
+                subscribe: "సబ్‌స్క్రైబ్ చేయండి",
+                connect: "కనెక్ట్ చేయండి",
+                copyright: "© 2026 అగ్రో డిఫెన్స్. వాతావరణ-స్మార్ట్ వ్యవసాయం కోసం నిర్మించబడింది.",
+                backToTop: "తిరిగి పైకి",
+                agroAIAssistant: "అగ్రో AI సహాయకుడు",
+                askAboutFarming: "వ్యవసాయం గురించి అడగండి...",
+                listening: "వినడం...",
+                english: "English", hindi: "हिन्दी", kannada: "ಕನ್ನಡ",
+                tamil: "தமிழ்", telugu: "తెలుగు", malayalam: "മലയാളം"
+            },
+            ml: {
+                home: "ഹോം", smartAdvisor: "സ്മാർട്ട് അഡ്വൈസർ", riskAnalysis: "റിസ്ക് വിശകലനം",
+                recommendations: "ശുപാർശകൾ", dashboard: "ഡാഷ്ബോർഡ്", about: "ഞങ്ങളെക്കുറിച്ച്",
+                heroTag: "കൃഷിക്കായി AI കാലാവസ്ഥ ബുദ്ധിമത്ത്",
+                heroTitle: "സ്മാർട്ട് കൃഷിക്കായി AI-ചാലിതമായ കാലാവസ്ഥ ബുദ്ധിമത്ത്",
+                heroDesc: "അഗ്രോ ഡിഫെൻസ് കർഷകർക്ക് കാലാവസ്ഥ അടിസ്ഥാനമാക്കിയ തീരുമാനങ്ങൾ എടുക്കാൻ സഹായിക്കുന്നു ഭാവി AI ഉൾക്കാഴ്ചകൾ, അഡാപ്റ്റീവ് പയർ അഡ്വൈസ്, കാലാവസ്ഥ-അവബോധമുള്ള അഡ്വൈസർ ഡാഷ്ബോർഡുകൾ എന്നിവയോടെ.",
+                trySmartAdvisor: "സ്മാർട്ട് അഡ്വൈസർ പരീക്ഷിക്കുക", exploreDashboard: "ഡാഷ്ബോർഡ് പര്യവേക്ഷണം ചെയ്യുക",
+                aiPredictLowerYield: "🤖 AI വർദ്ധിച്ചുവരുന്ന താപനില മൂലം 18% കുറഞ്ഞ വിളവ് പ്രവചിക്കുന്നു",
+                floodProbability: "🌊 താഴ്ന്ന പ്രദേശങ്ങൾക്ക് വെള്ളപ്പൊക്ക സാധ്യത 12% വർദ്ധിച്ചു",
+                detectingWeather: "പ്രാദേശിക കാലാവസ്ഥ കണ്ടെത്തുന്നു…",
+                smartSowingAdvisor: "സ്മാർട്ട് വിത്തുപാകൽ അഡ്വൈസർ",
+                advisorDesc: "നിങ്ങളുടെ കൃഷി സാഹചര്യങ്ങൾക്ക് അനുയോജ്യമായ വിത്തുപാകൽ ജാലകങ്ങൾ, ജലസേചന നിലകൾ, ഉർവരക മാർഗ്ഗനിർദ്ദേശങ്ങൾ എന്നിവ തിരഞ്ഞെടുക്കാൻ ഡൈനാമിക് കാലാവസ്ഥ ബുദ്ധിമത്ത് ഉപയോഗിക്കുക.",
+                inputClimateData: "കാലാവസ്ഥയും മണ്ണും ഡാറ്റ ഇൻപുട്ട് ചെയ്യുക",
+                temperature: "താപനില (°C)", rainfall: "മഴ (mm)", soilMoisture: "മണ്ണ് ഈർപ്പം (%)",
+                humidity: "ഈർപ്പം (%)", season: "സീസൺ",
+                rabi: "രബി", kharif: "ഖരിഫ്", zaid: "സൈദ്",
+                generateRecommendation: "ശുപാർശ സൃഷ്ടിക്കുക",
+                liveClimateStatus: "ലൈവ് കാലാവസ്ഥ സ്റ്റാറ്റസ്",
+                detectingLocalWeather: "പ്രാദേശിക കാലാവസ്ഥ കണ്ടെത്തുന്നു…",
+                autoDetectClimate: "സ്വയമേവ കണ്ടെത്തുക", manualInput: "മാനുവൽ ഇൻപുട്ട്",
+                aiRecommendation: "AI ശുപാർശ", sowingGuidance: "നിങ്ങളുടെ വിത്തുപാകൽ മാർഗ്ഗനിർദ്ദേശം",
+                enterValues: "സ്മാർട്ട് വിത്തുപാകൽ ജാലകം, ജലസേചന മാർഗ്ഗനിർദ്ദേശം, ഉർവരക ഉപയോഗ പദ്ധതി, AI-ചാലിതമായ ഉൾക്കാഴ്ചകൾ എന്നിവ ലഭിക്കാൻ നിങ്ങളുടെ കാലാവസ്ഥ മൂല്യങ്ങൾ നൽകുക.",
+                bestSowingTime: "ഉത്തമമായ വിത്തുപാകൽ സമയം:",
+                irrigationLevel: "ജലസേചന നില:",
+                fertilizerUsage: "ഉർവരക ഉപയോഗം:",
+                climateScore: "കാലാവസ്ഥ സ്കോർ",
+                aiCropRiskPredictor: "AI പയർ റിസ്ക് പ്രവചനം",
+                riskDesc: "സിമുലേറ്റഡ് AI ലോജിക് ചൂട്, വരൾച്ച, വെള്ളപ്പൊക്കം, കീടാവകാശങ്ങൾ എന്നിവയിൽ പയർ റിസ്ക് നിലകൾ പ്രവചിക്കുന്നു।",
+                assessClimateRisk: "കാലാവസ്ഥ റിസ്ക് മൂല്യനിർണ്ണയം ചെയ്യുക",
+                windSpeed: "കാറ്റ് വേഗത (km/h)",
+                predictRisk: "റിസ്ക് പ്രവചിക്കുക",
+                currentCropRiskLevels: "നിലവിലെ പയർ റിസ്ക് നിലകൾ",
+                heatRisk: "ചൂട് റിസ്ക്", droughtRisk: "വരൾച്ച റിസ്ക്", floodRisk: "വെള്ളപ്പൊക്കം റിസ്ക്",
+                pestInfectionRisk: "കീടാവകാശം റിസ്ക്",
+                aiConfidenceLabel: "AI വിശ്വാസം",
+                confidenceDesc: "കാലാവസ്ഥ ട്രെൻഡ് വിശകലനത്തെ അടിസ്ഥാനമാക്കിയ സിമുലേറ്റഡ് മോഡൽ വിശ്വാസ്യത।",
+                adaptiveCropRecommendation: "അഡാപ്റ്റീവ് പയർ ശുപാർശ എഞ്ചിൻ",
+                recommendDesc: "ലാഭവും സുസ്ഥിരതയും സ്കോറിംഗോടെ വെള്ളം ലഭ്യത, മണ്ണ് ഈർപ്പം, നിലവിലെ സീസൺ സാഹചര്യങ്ങൾ എന്നിവയുമായി പൊരുത്തപ്പെടുന്ന കാലാവസ്ഥ-സ്ഥിരമായ പയറുകൾ കണ്ടെത്തുക।",
+                millet: "ചെമ്മരം", milletDesc: "മികച്ച വരൾച്ച സ്ഥിരതയും കുറഞ്ഞ വെള്ളം ആശ്രിതത്വവും।",
+                rice: "അരി", riceDesc: "ഉയർന്ന മഴയും ജലസേചനവും ചെയ്ത പോളുകൾക്ക് മികച്ചത്.",
+                wheat: "ഗോതമ്പ്", wheatDesc: "മിതമായ കാലാവസ്ഥകളിലും തണുത്ത സീസണുകളിലും ശക്തമാണ്।",
+                sorghum: "ചോളം", sorghumDesc: "ചൂട് സഹിക്കുന്ന പയർ ശക്തമായ അസ്തിത്വ ശേഷിയോടെ।",
+                maize: "ചോളം", maizeDesc: "സമതുലിത ഈർപ്പത്തോടെ ഉയർന്ന വിളവ് ശേഷി।",
+                pulses: "പൾസുകൾ", pulsesDesc: "വെള്ളം-കാര്യക്ഷമവും മണ്ണ്-സമ്പന്നവുമായ പയർ ഓപ്ഷൻ।",
+                match: "പൊരുത്തം", sustainability: "സുസ്ഥിരത",
+                climateShieldDashboard: "ക്ലൈമേറ്റ് ഷീൽഡ് ഡാഷ്ബോർഡ്",
+                dashboardDesc: "പ്രീമിയം അനലിറ്റിക്സ് ലേഔട്ടിൽ കൃഷി ലാഭ ട്രെൻഡുകൾ, മഴ മാതൃകകൾ, താപനില വർദ്ധനവ്, പയർ അസ്തിത്വ പ്രകടനം എന്നിവ നിരീക്ഷിക്കുക।",
+                profitTrend: "ലാഭ ട്രെൻഡ്",
+                agriculturalProfitTrend: "കൃഷി ലാഭ ട്രെൻഡ്",
+                rainfallTrend: "മഴ ട്രെൻഡ്",
+                rainfallClimatePressure: "മഴയും കാലാവസ്ഥ അമർത്തവും",
+                averageRainfall: "ശരാശരി മഴ",
+                temperatureRise: "താപനില വർദ്ധനവ്",
+                profitLoss: "ലാഭ നഷ്ടം",
+                cropSurvivalRate: "പയർ അസ്തിത്വ നിരക്ക്",
+                aiClimateAlert: "AI കാലാവസ്ഥ മുന്നറിയിപ്പ്",
+                climateAlertDesc: "AI മഴ തീവ്രതയിൽ അസാധാരണമായ 20% വർദ്ധനവിന് ശേഷം താഴ്ന്ന പോളുകൾക്ക് വർദ്ധിച്ച വെള്ളപ്പൊക്കം റിസ്ക് പ്രവചിക്കുന്നു।",
+                farmingTip: "കൃഷി ടിപ്പ്",
+                farmingTipDesc: "മണ്ണ് ഈർപ്പം 40% കുറയുമ്പോൾ രാവിലെ ജലസേചനത്തിലേക്ക് മാറുകയും വരൾച്ച-സഹിക്കുന്ന ചെമ്മരം വകഭേദങ്ങൾ ഉപയോഗിക്കുകയും വിളവും ജലകാര്യക്ഷമതയും സംരക്ഷിക്കുക.",
+                aboutAgroDefence: "അഗ്രോ ഡിഫെൻസിനെക്കുറിച്ച്",
+                aboutDesc: "അഗ്രോ ഡിഫെൻസ് മാറുന്ന കാലാവസ്ഥ നാവിഗേറ്റ് ചെയ്യാനും പയർ സ്ഥിരത മാക്സിമൈസ് ചെയ്യാനും കർഷകർക്കും കൃഷി വിദഗ്ധർക്കും സഹായിക്കുന്ന പ്രീമിയം AI കാലാവസ്ഥ കൃഷി പ്ലാറ്റ്ഫോം ആണ്.",
+                mission: "മിഷൻ",
+                missionDesc: "പ്രാക്ടിക്കൽ വിത്തുപാകൽ, റിസ്ക് മാനേജ്മെന്റ് ഗൈഡൻസിൽ കാലാവസ്ഥ ഡാറ്റ മാറ്റുന്ന ഭാവി മോഡലുകളോടെ കാലാവസ്ഥ-സ്മാർട്ട് കൃഷി തീരുമാനങ്ങൾ ശക്തിപ്പെടുത്തുക.",
+                whatWeOffer: "ഞങ്ങൾ വാഗ്ദാനം ചെയ്യുന്നത്",
+                offerDesc: "സ്മാർട്ട് വിത്തുപാകൽ അഡ്വൈസിൽ നിന്ന് റിസ്ക് പ്രവചനം, പയർ ശുപാർശകൾ വരെ, അഗ്രോ ഡിഫെൻസ് AI സിമുലേശൻ ഒരു ക്ലീൻ, ഇൻവെസ്റ്റർ-ഗ്രേഡ് ഡാഷ്ബോർഡ് അനുഭവത്തോട് കൂട്ടിചേർക്കുന്നു.",
+                newsletter: "ന്യൂസ്‌లെറ്റർ",
+                newsletterDesc: "ഏറ്റവും പുതിയ കാലാവസ്ഥ അഡ്വൈസ്, കൃഷി ഒപ്റ്റിമൈസേഷൻ ഉൾക്കാഴ്ചകൾ എന്നിവയിൽ അപ്ഡേറ്റ് ചെയ്യുക.",
+                emailPlaceholder: "നിങ്ങളുടെ ഇമെയിൽ നൽകുക",
+                subscribe: "സബ്സ്ക്രൈബ് ചെയ്യുക",
+                connect: "കണക്റ്റ് ചെയ്യുക",
+                copyright: "© 2026 അഗ്രോ ഡിഫെൻസ്. കാലാവസ്ഥ-സ്മാർട്ട് കൃഷിക്കായി നിർമ്മിച്ചത്.",
+                backToTop: "മുകളിലേക്ക് മടങ്ങുക",
+                agroAIAssistant: "അഗ്രോ AI സഹായി",
+                askAboutFarming: "കൃഷിയെക്കുറിച്ച് ചോദിക്കുക...",
+                listening: "കേൾക്കുന്നു...",
+                english: "English", hindi: "हिन्दी", kannada: "ಕನ್ನಡ",
+                tamil: "தமிழ்", telugu: "తెలుగు", malayalam: "മലയാളം"
+            }
+        };
+
+        let currentLanguage = localStorage.getItem('agrodeffence-lang') || 'en';
+
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            localStorage.setItem('agrodeffence-lang', lang);
+            updateLanguage();
+            updateLanguageSelector();
+        }
+
+        function updateLanguage() {
+            // Update will happen as user interacts
+        }
+
+        function updateLanguageSelector() {
+            const lang = translations[currentLanguage];
+            if (!lang) return;
+            
+            const langName = lang[currentLanguage] || 'English';
+            getElement('currentLang').textContent = langName;
+
+            document.querySelectorAll('.language-option').forEach(option => {
+                option.classList.toggle('active', option.dataset.lang === currentLanguage);
+            });
+        }
+
+        // LANGUAGE SELECTOR
+        getElement('languageSelector').addEventListener('click', e => {
+            e.stopPropagation();
+            getElement('languageDropdown').classList.toggle('show');
+        });
+
+        document.addEventListener('click', () => {
+            getElement('languageDropdown').classList.remove('show');
+        });
+
+        document.querySelectorAll('.language-option').forEach(option => {
+            option.addEventListener('click', e => {
+                e.preventDefault();
+                setLanguage(e.target.dataset.lang);
+                getElement('languageDropdown').classList.remove('show');
+            });
+        });
+
+        // ============================================================
+        // WEATHER DATA & CLIMATE DETECTION
+        // ============================================================
+
+        async function fetchWeatherData(lat, lon) {
+            try {
+                const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${WEATHER_API_KEY}`;
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Weather API error');
+                return await response.json();
+            } catch (error) {
+                console.error('Weather fetch error:', error);
+                return null;
+            }
+        }
+
+        async function initWeather() {
+            const updateBadge = text => {
+                const badge = getElement('locationBadge');
+                if (badge) badge.textContent = text;
+            };
+
+            updateBadge('🌐 Detecting location...');
+
+            if (!navigator.geolocation) {
+                updateBadge('📍 Using default location');
+                return loadWeatherFallback();
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                async position => {
+                    const { latitude, longitude } = position.coords;
+                    const weather = await fetchWeatherData(latitude, longitude);
+                    if (weather) {
+                        applyWeatherToForms(weather, weather.name || 'Your Location');
+                    } else {
+                        loadWeatherFallback();
+                    }
+                },
+                () => {
+                    updateBadge('📍 Using default location');
+                    loadWeatherFallback();
+                },
+                { timeout: 10000 }
+            );
+        }
+
+        async function loadWeatherFallback() {
+            const weather = await fetchWeatherData(DEFAULT_LOCATION.lat, DEFAULT_LOCATION.lon);
+            if (weather) {
+                applyWeatherToForms(weather, DEFAULT_LOCATION.name);
+            } else {
+                getElement('locationBadge').textContent = '⚠️ Manual input required';
+            }
+        }
+
+        function applyWeatherToForms(weather, label) {
+            const temp = Math.round(weather.main.temp);
+            const humidity = clamp(Math.round(weather.main.humidity), 0, 100);
+            const rainfall = clamp(Math.round(weather.rain?.['1h'] ?? 5), 0, 2500);
+            const wind = Math.round((weather.wind?.speed ?? 5) * 3.6);
+            const soil = clamp(rainfall > 10 ? 56 : 42, 18, 88);
+
+            // Apply to advisor
+            getElement('advisorTemperature').value = temp;
+            getElement('advisorRainfall').value = rainfall;
+            getElement('advisorSoil').value = soil;
+            getElement('advisorHumidity').value = humidity;
+
+            // Apply to risk predictor
+            getElement('riskTemperature').value = temp;
+            getElement('riskRainfall').value = rainfall;
+            getElement('riskWind').value = wind;
+            getElement('riskHumidity').value = humidity;
+
+            // Update display
+            getElement('locationBadge').textContent = `📍 ${label}`;
+            updateWeatherDisplay(label, weather);
+
+            // Auto-generate recommendations
+            generateAdvisor();
+            buildRecommendations();
+            generateRisk();
+        }
+
+        function updateWeatherDisplay(label, weather) {
+            const temp = Math.round(weather.main.temp);
+            const humidity = Math.round(weather.main.humidity);
+            const rainfall = Math.round(weather.rain?.['1h'] ?? 0);
+            const wind = Math.round((weather.wind?.speed ?? 0) * 3.6);
+
+            getElement('weatherLocation').textContent = label;
+            getElement('weatherTemp').textContent = `${temp}°C`;
+            getElement('weatherHumidity').textContent = `${humidity}%`;
+            getElement('weatherRainfall').textContent = `${rainfall} mm`;
+            getElement('weatherWind').textContent = `${wind} km/h`;
+            getElement('weatherCondition').textContent = weather.weather?.[0]?.description || 'Clear skies';
+        }
+
+        // ============================================================
+        // SMART SOWING ADVISOR ENGINE
+        // ============================================================
+
         function generateAdvisor() {
+            const temp = parseFloat(getElement('advisorTemperature').value) || 28;
+            const rain = parseFloat(getElement('advisorRainfall').value) || 650;
+            const soil = parseFloat(getElement('advisorSoil').value) || 45;
+            const humidity = parseFloat(getElement('advisorHumidity').value) || 60;
+
+            const ideal = { temp: 25, rain: 850, soil: 50, humidity: 65 };
+            const distance = Math.abs(temp - ideal.temp) * 1.8 + Math.abs(rain - ideal.rain) * 0.04 + Math.abs(soil - ideal.soil) * 1.1 + Math.abs(humidity - ideal.humidity) * 0.9;
+            const score = clamp(Math.round(100 - distance), 28, 98);
+
+            const irrigation = rain < 500 ? 'High irrigation recommended' : rain < 900 ? 'Moderate irrigation' : 'Low irrigation needed';
+            const fertilizer = soil < 40 ? 'Nitrogen-rich fertilizer' : soil < 60 ? 'Balanced NPK mix' : 'Light potassium supplement';
+            const sowingTime = 'Optimal window starts in 2-3 weeks';
+            const insight = score > 75 ? '✓ Strong performance expected under current conditions.' : score > 50 ? '⚠ Caution advised - improve irrigation planning.' : '❌ Wait until soil moisture stabilizes.';
+
+            const output = getElement('advisorOutput');
+            output.innerHTML = `
+                <p><strong>Best sowing time:</strong> ${sowingTime}</p>
+                <p><strong>Irrigation level:</strong> ${irrigation}</p>
+                <p><strong>Fertilizer usage:</strong> ${fertilizer}</p>
+                <p><em>${insight}</em></p>
+            `;
+
+            const badges = getElement('advisorBadges');
+            badges.innerHTML = `
+                <span class="advisor-badge">Climate score: ${score}%</span>
+                <span class="advisor-badge">Soil: ${soil}%</span>
+                <span class="advisor-badge">AI confidence: ${clamp(score + 5, 55, 99)}%</span>
+                <span class="advisor-badge">Suitability: ${score > 70 ? '✓ Excellent' : score > 50 ? '⚠ Good' : '❌ Fair'}</span>
+            `;
+        }
+
+        getElement('advisorButton').addEventListener('click', () => {
+            generateAdvisor();
+            buildRecommendations();
+        });
+
+        // ============================================================
+        // AI CROP RISK PREDICTOR
+        // ============================================================
+
+        function updateRiskRing(elementId, percent) {
+            const el = getElement(elementId);
+            el.dataset.value = percent;
+            const hue = percent > 75 ? 0 : percent > 50 ? 40 : 80;
+            el.style.background = `conic-gradient(hsl(${hue}, 80%, 60%) ${percent * 3.6}deg, rgba(255,255,255,0.1) 0deg)`;
+        }
+
+        function updateRiskBar(elementId, percent) {
+            getElement(elementId).style.width = `${percent}%`;
+        }
+
+        function generateRisk() {
+            const temp = parseFloat(getElement('riskTemperature').value) || 32;
+            const rain = parseFloat(getElement('riskRainfall').value) || 420;
+            const wind = parseFloat(getElement('riskWind').value) || 18;
+            const humidity = parseFloat(getElement('riskHumidity').value) || 70;
+
+            const heatRisk = clamp(Math.round((temp - 20) * 3.5 + 15), 8, 98);
+            const droughtRisk = clamp(Math.round(Math.max(0, (600 - rain) * 0.1)), 5, 95);
+            const floodRisk = clamp(Math.round(Math.max(0, (rain - 800) * 0.08)), 3, 92);
+            const pestRisk = clamp(Math.round((humidity - 40) * 0.8 + (wind < 15 ? 10 : 0)), 6, 90);
+            const confidence = clamp(Math.round(82 - Math.abs(65 - humidity) * 0.3 + Math.random() * 8), 70, 96);
+
+            updateRiskRing('heatRing', heatRisk);
+            updateRiskRing('droughtRing', droughtRisk);
+            updateRiskRing('floodRing', floodRisk);
+            updateRiskRing('pestRing', pestRisk);
+
+            updateRiskBar('heatBar', heatRisk);
+            updateRiskBar('droughtBar', droughtRisk);
+            updateRiskBar('floodBar', floodRisk);
+            updateRiskBar('pestBar', pestRisk);
+
+            getElement('confidenceScore').textContent = `${confidence}%`;
+        }
+
+        getElement('riskButton').addEventListener('click', generateRisk);
+
+        // ============================================================
+        // CROP RECOMMENDATION ENGINE
+        // ============================================================
+
+        const crops = [
+            { name: 'Millet', icon: '🌾', desc: 'Excellent drought resilience', base: 90, sustain: 92 },
+            { name: 'Rice', icon: '🌾', desc: 'Best for high rainfall', base: 78, sustain: 75 },
+            { name: 'Wheat', icon: '🌾', desc: 'Strong moderate climates', base: 84, sustain: 82 },
+            { name: 'Sorghum', icon: '🌾', desc: 'Heat-tolerant resilient', base: 86, sustain: 88 },
+            { name: 'Maize', icon: '🌽', desc: 'High yield potential', base: 81, sustain: 77 },
+            { name: 'Pulses', icon: '🫘', desc: 'Water-efficient sustainable', base: 89, sustain: 91 }
+        ];
+
+        function buildRecommendations() {
+            const temp = parseFloat(getElement('advisorTemperature').value) || 28;
+            const rain = parseFloat(getElement('advisorRainfall').value) || 650;
+            const soil = parseFloat(getElement('advisorSoil').value) || 45;
+
+            const scored = crops.map(crop => {
+                let match = crop.base;
+                if (temp > 32 && ['Millet', 'Sorghum', 'Pulses'].includes(crop.name)) match += 8;
+                if (rain < 600 && ['Millet', 'Sorghum', 'Pulses'].includes(crop.name)) match += 10;
+                if (soil < 40 && crop.name === 'Millet') match += 6;
+                if (rain > 900 && crop.name === 'Rice') match += 8;
+                match = clamp(match, 55, 99);
+                return { ...crop, match };
+            }).sort((a, b) => b.match - a.match).slice(0, 4);
+
+            const html = scored.map(crop => `
+                <div class="recommend-card">
+                    <span class="recommend-icon">${crop.icon}</span>
+                    <h4>${crop.name}</h4>
+                    <p>${crop.desc}</p>
+                    <div class="score-grid">
+                        <span class="score-pill">Match: ${crop.match}%</span>
+                        <span class="score-pill">Sustain: ${crop.sustain}%</span>
+                    </div>
+                </div>
+            `).join('');
+
+            getElement('recommendCards').innerHTML = html;
+        }
+
+        // ============================================================
+        // CHARTS INITIALIZATION
+        // ============================================================
+
+        function initCharts() {
+            setTimeout(() => {
+                try {
+                    const profitCtx = getElement('profitTrendChart')?.getContext('2d');
+                    if (profitCtx) {
+                        new Chart(profitCtx, {
+                            type: 'line',
+                            data: {
+                                labels: ['2019', '2020', '2021', '2022', '2023', '2024'],
+                                datasets: [{
+                                    label: 'Profit Trend',
+                                    data: [58000, 54000, 50000, 46000, 42000, 38000],
+                                    borderColor: '#8bff80',
+                                    backgroundColor: 'rgba(139, 255, 128, 0.1)',
+                                    fill: true,
+                                    tension: 0.4,
+                                    pointRadius: 5,
+                                    pointBackgroundColor: '#fff'
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: true,
+                                plugins: { legend: { display: false } },
+                                scales: {
+                                    x: { ticks: { color: '#8bff80' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                                    y: { ticks: { color: '#8bff80' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                                }
+                            }
+                        });
+                    }
+
+                    const rainfallCtx = getElement('rainfallTrendChart')?.getContext('2d');
+                    if (rainfallCtx) {
+                        new Chart(rainfallCtx, {
+                            type: 'bar',
+                            data: {
+                                labels: ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov'],
+                                datasets: [{
+                                    label: 'Rainfall',
+                                    data: [85, 95, 140, 250, 200, 120],
+                                    backgroundColor: 'rgba(66, 220, 141, 0.7)',
+                                    borderRadius: 12
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: true,
+                                plugins: { legend: { display: false } },
+                                scales: {
+                                    x: { ticks: { color: '#8bff80' }, grid: { display: false } },
+                                    y: { ticks: { color: '#8bff80' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                                }
+                            }
+                        });
+                    }
+                } catch (e) {
+                    console.error('Chart initialization error:', e);
+                }
+            }, 500);
+        }
+
+        // ============================================================
+        // ADVANCED AI CHATBOT WITH SMART RESPONSE ENGINE
+        // ============================================================
+
+        let chatbotOpen = false;
+        let isListening = false;
+        let recognition = null;
+
+        // COMPREHENSIVE AGRICULTURAL KNOWLEDGE BASE
+        const aiKnowledgeBase = {
+            greetings: {
+                triggers: ['hi', 'hello', 'hey', 'greetings', 'namaste', 'welcome'],
+                responses: {
+                    en: [
+                        "👋 Hello! I'm your AI farming assistant. How can I help you today?",
+                        "Welcome to AgroDefence! Ask me about crops, climate, irrigation, or farming tips.",
+                        "Hi there! Ready to optimize your farm? Ask me anything about agriculture."
+                    ],
+                    hi: [
+                        "👋 नमस्ते! मैं आपका एआई खेती सहायक हूँ। मैं आपकी कैसे मदद कर सकता हूँ?",
+                        "एग्रो डिफेंस में आपका स्वागत है! मुझसे फसलों, जलवायु, सिंचाई या खेती के सुझावों के बारे में पूछें।"
+                    ],
+                    kn: [
+                        "👋 ನಮಸ್ಕಾರ! ನಾನು ನಿಮ್ಮ AI ಕೃಷಿ ಸಹಾಯಕ. ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಬಹುದು?",
+                        "AgroDefence ಗೆ ಸ್ವಾಗತ! ಫಸಲುಗಳು, ಜಲವಾಯು, ನೀರಾವರಿ ಅಥವಾ ಕೃಷಿ ಸಲಹೆಗಳ ಬಗ್ಗೆ ನನ್ನನ್ನು ಕೇಳಿ."
+                    ],
+                    ta: [
+                        "👋 வணக்கம்! நான் உங்கள் AI விவசாய உதவியாளர்.",
+                        "AgroDefence க்கு வரவேற்கிறோம்! பயிர்கள், காலநிலை, நீர்ப்பாசனம் பற்றி கேளுங்கள்."
+                    ],
+                    te: [
+                        "👋 నమస్కారం! నేను మీ AI వ్యవసాయ సహాయకుడిని.",
+                        "AgroDefence కు స్వాగతం! పంటలు, వాతావరణం, నీటిపారుదల గురించి నన్ను అడగండి."
+                    ],
+                    ml: [
+                        "👋 നമസ്കാരം! ഞാൻ നിങ്ങളുടെ AI കൃഷി സഹായി.",
+                        "AgroDefence ലേക്കു സ്വാഗതം! പയറുകൾ, കാലാവസ്ഥ, നീരാവരണം പറ്റി എന്നോട് ചോദിക്കുക."
+                    ]
+                }
+            },
+
+            crop_recommendations: {
+                triggers: ['best crop', 'which crop', 'crop recommendation', 'suitable crop', 'recommend crop', 'climate suitable'],
+                responses: {
+                    en: (temp, rain, humidity) => {
+                        const insights = [];
+                        if (temp > 32 && rain < 500) {
+                            insights.push("🌾 **Millet** is ideal for hot, dry conditions. It requires 40-50% less water than rice and can yield well even in drought years.");
+                        } else if (temp > 30 && rain < 700) {
+                            insights.push("🌾 **Sorghum** thrives in heat-stressed environments and has strong drought resilience. It's perfect for your climate.");
+                        } else if (temp < 25 && rain > 800) {
+                            insights.push("🌾 **Wheat** performs excellently in cooler climates with moderate rainfall. Early morning irrigation will maximize yield.");
+                        } else if (rain > 1000) {
+                            insights.push("🌾 **Rice** is best suited for high-rainfall regions. Your climate supports excellent rice productivity.");
+                        } else if (humidity > 70) {
+                            insights.push("🫘 **Pulses** are water-efficient and improve soil health. They're perfect for humid climates and provide sustainable farming benefits.");
+                        } else {
+                            insights.push("🌽 **Maize** balances water requirements with high yield potential. It's versatile across climate zones.");
+                        }
+                        return insights.join('\n\n');
+                    }
+                }
+            },
+
+            drought_prevention: {
+                triggers: ['drought', 'low rainfall', 'dry', 'water scarcity', 'water shortage', 'water conservation', 'save water'],
+                responses: {
+                    en: (rainfall) => {
+                        const tips = [
+                            "💧 **Drip Irrigation**: Reduces water usage by 50-70% compared to flood irrigation.",
+                            "🌾 **Mulching**: Apply 5-10 cm of straw/organic matter to reduce evaporation.",
+                            "⏰ **Irrigation Timing**: Water during early morning or evening to minimize losses.",
+                            "🌱 **Drought-Resistant Varieties**: Choose millet, sorghum, or pulses.",
+                            "🔄 **Crop Rotation**: Alternates crops to maintain soil moisture.",
+                            `📊 **Current Status**: Rainfall is ${rainfall}mm. Consider water-efficient practices immediately.`
+                        ];
+                        return tips.join('\n\n');
+                    }
+                }
+            },
+
+            irrigation_advice: {
+                triggers: ['irrigation', 'watering', 'water management', 'how much water', 'water schedule', 'water frequency'],
+                responses: {
+                    en: (temp, rainfall) => {
+                        let schedule = "💧 **Smart Irrigation Schedule**:\n";
+                        if (temp > 35) {
+                            schedule += "- 🌡️ High Temperature: Water twice daily (morning & evening)\n- Use drip irrigation for 20-30 min sessions\n- Monitor soil moisture closely";
+                        } else if (temp > 28) {
+                            schedule += "- 🌡️ Moderate Temperature: Once daily early morning\n- Drip irrigation: 30-40 minutes\n- Check soil every 2-3 days";
+                        } else {
+                            schedule += "- 🌡️ Cool Temperature: Once every 2-3 days\n- Flood irrigation: 1-2 hours\n- Ensure proper drainage";
+                        }
+                        if (rainfall > 100) {
+                            schedule += "\n- ⚠️ Heavy rain detected. Reduce irrigation frequency.";
+                        }
+                        return schedule;
+                    }
+                }
+            },
+
+            soil_health: {
+                triggers: ['soil', 'soil moisture', 'soil health', 'soil fertility', 'nutrients', 'nutrient deficiency', 'ph level', 'soil testing'],
+                responses: {
+                    en: [
+                        "🌱 **Soil Health Management**:\n- Regular soil testing every 6 months\n- Maintain 40-60% soil moisture\n- Add 5 tons/hectare organic matter annually\n- Use NPK ratio 10:26:26 for vegetables",
+                        "🔬 **Soil Improvement Tips**:\n- Crop rotation prevents nutrient depletion\n- Green manuring adds nitrogen naturally\n- Composting enriches soil quality\n- Biofertilizers boost microbial activity",
+                        "📊 **Optimal Soil Conditions**:\n- pH: 6.0-7.5 for most crops\n- Moisture: 40-60% of water-holding capacity\n- Organic matter: >3%\n- C:N ratio: 20:1 to 30:1"
+                    ]
+                }
+            },
+
+            fertilizer_guidance: {
+                triggers: ['fertilizer', 'fertilization', 'nitrogen', 'phosphorus', 'potassium', 'npk', 'manure', 'compost', 'organic'],
+                responses: {
+                    en: (soilMoisture) => {
+                        let advice = "🧪 **Smart Fertilizer Strategy**:\n";
+                        if (soilMoisture < 40) {
+                            advice += "- Soil is dry. Apply fertilizer with irrigation.\n- Use water-soluble fertilizers for quick absorption.\n- Recommended: 10-26-26 NPK";
+                        } else if (soilMoisture < 60) {
+                            advice += "- Optimal moisture level.\n- Apply balanced NPK: 20-20-20.\n- Side-dress nitrogen for better uptake.";
+                        } else {
+                            advice += "- High moisture detected.\n- Use slow-release fertilizers.\n- Risk of nutrient leaching - apply granular forms.";
+                        }
+                        return advice + "\n- 🌿 Organic option: Compost at 5 tons/hectare + Biofertilizers";
+                    }
+                }
+            },
+
+            pest_control: {
+                triggers: ['pest', 'disease', 'insect', 'fungal', 'bacterial', 'pest management', 'plant protection'],
+                responses: {
+                    en: (humidity, temperature) => {
+                        let advice = "🐛 **Pest & Disease Management**:\n";
+                        if (humidity > 75) {
+                            advice += "⚠️ **HIGH HUMIDITY ALERT**: Fungal diseases risk high\n- Use fungicides (Mancozeb 2.5%)\n- Improve air circulation\n- Reduce leaf wetness duration";
+                        } else {
+                            advice += "- Current conditions favor bacterial growth\n- Use copper sulfate solution\n- Monitor affected plants daily";
+                        }
+                        return advice + "\n\n**Integrated Pest Management**:\n- Release natural predators\n- Use neem oil spray\n- Install light traps at dusk\n- Practice crop rotation";
+                    }
+                }
+            },
+
+            climate_change_impact: {
+                triggers: ['climate change', 'temperature rise', 'rainfall pattern', 'weather impact', 'climate risk', 'climate adaptation'],
+                responses: {
+                    en: (temp, rainfall) => {
+                        let impact = "🌍 **Climate Change Impact Analysis**:\n\n";
+                        if (temp > 32) {
+                            impact += "🌡️ **Temperature Rising**: \n- 18% potential yield loss for wheat\n- Millet & sorghum recommended\n- Increase irrigation by 20-30%\n";
+                        }
+                        if (rainfall < 500) {
+                            impact += "💧 **Rainfall Deficit**:\n- Drought risk 65% higher\n- Shift to drought-tolerant crops\n- Invest in water harvesting\n";
+                        } else if (rainfall > 1000) {
+                            impact += "🌊 **Excess Rainfall**:\n- Flooding risk increases\n- Improve soil drainage\n- Plant flood-tolerant varieties\n";
+                        }
+                        return impact + "**Adaptation Strategy**:\n- Diversify crop portfolio\n- Practice conservation agriculture\n- Use weather forecasts for planning";
+                    }
+                }
+            },
+
+            sustainable_farming: {
+                triggers: ['sustainable', 'organic', 'eco-friendly', 'green farming', 'sustainable agriculture', 'environmental', 'conservation'],
+                responses: {
+                    en: [
+                        "♻️ **Sustainable Farming Practices**:\n- Crop rotation (every 3 years)\n- Intercropping for pest control\n- Agroforestry for soil conservation\n- Rainwater harvesting systems\n- Composting for waste management",
+                        "🌱 **Organic Farming Benefits**:\n- 35% reduction in production costs\n- Improved soil health long-term\n- Premium market prices (20-40% higher)\n- Lower environmental impact\n- Better farmer health & safety",
+                        "🌿 **Certified Organic Transition**:\n- 2-3 year transition period\n- Maintain detailed farm records\n- Use approved organic inputs only\n- Regular soil & product testing\n- Join organic farming networks"
+                    ]
+                }
+            },
+
+            profit_improvement: {
+                triggers: ['profit', 'income', 'yield', 'productivity', 'revenue', 'earnings', 'profit margin', 'maximize profit'],
+                responses: {
+                    en: (temp, rainfall) => {
+                        let strategy = "📈 **Profit Maximization Strategy**:\n\n";
+                        strategy += "1️⃣ **Yield Optimization**:\n- Climate-matched crop selection\n- Precision irrigation (saves 30% water cost)\n- Balanced fertilization (reduces cost by 20%)\n\n";
+                        strategy += "2️⃣ **Cost Reduction**:\n- Use organic waste as fertilizer\n- Rainwater harvesting cuts irrigation costs 40%\n- Integrated pest management (cheaper than chemicals)\n\n";
+                        strategy += "3️⃣ **Revenue Enhancement**:\n- Diversify into high-value crops\n- Direct market sales (bypass middlemen)\n- Value addition: processing/packaging\n- Organic certification premium (20-40%)\n\n";
+                        strategy += "📊 **Projected Impact**: 25-35% profit increase within 1-2 seasons";
+                        return strategy;
+                    }
+                }
+            },
+
+            weather_impact: {
+                triggers: ['weather', 'forecast', 'temperature', 'humidity', 'wind', 'rain', 'storm', 'heat wave', 'cold'],
+                responses: {
+                    en: (temp, humidity, rainfall) => {
+                        let report = "🌤️ **Current Weather Impact Analysis**:\n\n";
+                        report += `**Temperature**: ${temp}°C - `;
+                        if (temp > 35) {
+                            report += "CRITICAL HEAT 🔴\n- Increase irrigation 50%\n- Use shade structures\n- Select heat-resistant varieties\n";
+                        } else if (temp > 30) {
+                            report += "HIGH HEAT ⚠️\n- Monitor water stress\n- Mulch heavily\n- Evening irrigation preferred\n";
+                        } else if (temp < 15) {
+                            report += "COLD CONDITIONS 🔵\n- Frost protection measures\n- Delay transplanting\n- Use cold-hardy varieties\n";
+                        } else {
+                            report += "OPTIMAL 🟢\n- Favorable for most crops\n- Normal irrigation schedule\n";
+                        }
+                        report += `\n**Humidity**: ${humidity}% - `;
+                        if (humidity > 80) {
+                            report += "HIGH - Fungal disease risk⚠️\n- Increase plant spacing\n- Apply fungicides\n- Monitor daily";
+                        } else if (humidity < 40) {
+                            report += "LOW - Heat stress risk\n- Increase irrigation\n- Mulch application needed";
+                        } else {
+                            report += "OPTIMAL 🟢";
+                        }
+                        return report;
+                    }
+                }
+            }
+        };
+
+        // SMART INTENT DETECTION ENGINE
+        function detectIntent(userMessage) {
+            const message = userMessage.toLowerCase().trim();
+            
+            // Greeting detection
+            if (aiKnowledgeBase.greetings.triggers.some(trigger => message.includes(trigger))) {
+                return { category: 'greetings', score: 0.95 };
+            }
+
+            // Check other categories
+            for (const [category, data] of Object.entries(aiKnowledgeBase)) {
+                if (category === 'greetings') continue;
+                
+                for (const trigger of data.triggers) {
+                    if (message.includes(trigger)) {
+                        return { category, score: 0.9 + Math.random() * 0.1 };
+                    }
+                }
+            }
+
+            // Default fallback
+            return { category: 'general', score: 0.5 };
+        }
+
+        // GET CLIMATE CONTEXT
+        function getClimateContext() {
+            const temp = parseFloat(getElement('advisorTemperature').value) || 25;
+            const rainfall = parseFloat(getElement('advisorRainfall').value) || 600;
+            const humidity = parseFloat(getElement('advisorHumidity').value) || 65;
+            const soil = parseFloat(getElement('advisorSoil').value) || 50;
+            return { temp, rainfall, humidity, soil };
+        }
+
+        // GENERATE INTELLIGENT RESPONSE
+        function generateSmartResponse(userMessage) {
+            const intent = detectIntent(userMessage);
+            const climate = getClimateContext();
+            const category = aiKnowledgeBase[intent.category];
+            
+            if (!category) {
+                return {
+                    en: "🤔 I understand you're asking about agriculture. Could you be more specific? Try asking about crops, irrigation, soil, pest control, or climate impact.",
+                    hi: "🤔 आप कृषि के बारे में पूछ रहे हैं। क्या आप अधिक विशिष्ट हो सकते हैं?",
+                    kn: "🤔 ನೀವು ಕೃಷಿ ಬಗ್ಗೆ ಕೇಳುತ್ತಿರುವಿರಿ. ಕೃಪಯಾ ಹೆಚ್ಚು ನಿರ್ದಿಷ್ಟವಾಗಿರಿ."
+                }[currentLanguage] || "Tell me more about what you'd like to know!";
+            }
+
+            let response;
+
+            if (typeof category.responses === 'function') {
+                response = category.responses(climate.temp, climate.rainfall, climate.humidity, climate.soil);
+            } else if (typeof category.responses === 'object' && category.responses[currentLanguage]) {
+                const responses = category.responses[currentLanguage];
+                if (typeof responses === 'function') {
+                    response = responses(climate.temp, climate.rainfall, climate.humidity, climate.soil);
+                } else if (Array.isArray(responses)) {
+                    response = responses[Math.floor(Math.random() * responses.length)];
+                } else {
+                    response = responses;
+                }
+            } else if (Array.isArray(category.responses)) {
+                response = category.responses[Math.floor(Math.random() * category.responses.length)];
+            }
+
+            return response || "I'm still learning about this topic. Please try another question!";
+        }
+
+        // ENHANCED CHAT UI
+        function toggleChatbot() {
+            chatbotOpen = !chatbotOpen;
+            const window = getElement('chatbotWindow');
+            window.style.display = chatbotOpen ? 'flex' : 'none';
+        }
+
+        function addMessage(text, isUser = false) {
+            const messages = getElement('chatMessages');
+            const div = document.createElement('div');
+            div.className = 'chat-message';
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.className += isUser ? ' user-avatar' : ' ai-avatar-small';
+            avatar.textContent = isUser ? 'U' : 'AI';
+            
+            const content = document.createElement('div');
+            content.className = 'message-content';
+            content.className += isUser ? ' message-user' : ' message-ai';
+            content.textContent = text;
+            
+            div.appendChild(avatar);
+            div.appendChild(content);
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = getElement('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            addMessage(text, true);
+            input.value = '';
+            
+            // Show thinking animation
+            const messages = getElement('chatMessages');
+            const thinkingDiv = document.createElement('div');
+            thinkingDiv.className = 'chat-message';
+            thinkingDiv.id = 'thinking-msg';
+            thinkingDiv.innerHTML = `
+                <div class="message-avatar ai-avatar-small">AI</div>
+                <div class="message-content message-ai typing">
+                    <div class="typing-indicator">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            messages.appendChild(thinkingDiv);
+            messages.scrollTop = messages.scrollHeight;
+            
+            // Generate response after delay
+            setTimeout(() => {
+                const thinkingMsg = getElement('thinking-msg');
+                if (thinkingMsg) thinkingMsg.remove();
+                
+                const response = generateSmartResponse(text);
+                addMessage(response);
+                
+                // Speak response
+                speakResponse(response);
+            }, 1200);
+        }
+
+        function speakResponse(text) {
+            if (!window.speechSynthesis) return;
+            
+            // Extract plain text (remove emojis and markdown)
+            const plainText = text.replace(/[^\w\s.,!?'-]/g, ' ').trim();
+            
+            const utterance = new SpeechSynthesisUtterance(plainText);
+            
+            // Select appropriate voice
+            const voices = window.speechSynthesis.getVoices();
+            const voiceLangs = {
+                'en': 'en-US',
+                'hi': 'hi-IN',
+                'kn': 'kn-IN',
+                'ta': 'ta-IN',
+                'te': 'te-IN',
+                'ml': 'ml-IN'
+            };
+            
+            const targetLang = voiceLangs[currentLanguage] || 'en-US';
+            const selectedVoice = voices.find(v => v.lang.startsWith(targetLang)) || voices[0];
+            
+            if (selectedVoice) utterance.voice = selectedVoice;
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+            
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function startVoiceInput() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                addMessage('Voice input not supported in your browser. Please type your question.');
+                return;
+            }
+            
+            recognition = new SpeechRecognition();
+            recognition.lang = `${currentLanguage}-${currentLanguage === 'en' ? 'US' : 'IN'}`;
+            
+            recognition.onstart = () => {
+                isListening = true;
+                getElement('voiceBtn').classList.add('listening');
+                getElement('listeningIndicator').style.display = 'block';
+                getElement('voiceWaveform').style.display = 'flex';
+            };
+            
+            recognition.onresult = event => {
+                const text = event.results[0][0].transcript;
+                getElement('chatInput').value = text;
+                sendMessage();
+            };
+            
+            recognition.onend = () => {
+                isListening = false;
+                getElement('voiceBtn').classList.remove('listening');
+                getElement('listeningIndicator').style.display = 'none';
+                getElement('voiceWaveform').style.display = 'none';
+            };
+            
+            recognition.onerror = () => {
+                isListening = false;
+                getElement('voiceBtn').classList.remove('listening');
+                getElement('listeningIndicator').style.display = 'none';
+                getElement('voiceWaveform').style.display = 'none';
+            };
+            
+            recognition.start();
+        }
+
+        // EVENT LISTENERS
+        getElement('chatbotButton').addEventListener('click', toggleChatbot);
+        getElement('chatbotClose').addEventListener('click', toggleChatbot);
+        getElement('sendBtn').addEventListener('click', sendMessage);
+        getElement('chatInput').addEventListener('keypress', e => {
+            if (e.key === 'Enter') sendMessage();
+        });
+        getElement('voiceBtn').addEventListener('click', startVoiceInput);
+
+        // Initial greeting
+        setTimeout(() => {
+            if (chatbotOpen) {
+                const greeting = generateSmartResponse('hello');
+                addMessage(greeting);
+            }
+        }, 500);
+
+        // ============================================================
+        // INITIALIZATION
+        // ============================================================
+
+        window.addEventListener('load', () => {
+            initWeather();
+            initCharts();
+            generateAdvisor();
+            buildRecommendations();
+            generateRisk();
+            updateLanguageSelector();
+            
+            // Smooth scroll
+            document.querySelectorAll('a[href^="#"]').forEach(link => {
+                link.addEventListener('click', e => {
+                    e.preventDefault();
+                    const target = document.querySelector(link.getAttribute('href'));
+                    if (target) target.scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+
+            // Navbar scroll effect
+            window.addEventListener('scroll', () => {
+                document.querySelector('.navbar').classList.toggle('scrolled', window.scrollY > 40);
+            });
+
+            // Intersection observer for animations
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'none';
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('section, .glass-card, .recommend-card').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(30px)';
+                observer.observe(el);
+            });
+        });
+
+        // Global refresh handler
+        window.initWeather = initWeather;
+    </script>
+
+        // Translation system
+        const translations = {
+            en: {
+                // Navigation
+                home: "Home",
+                smartAdvisor: "Smart Advisor",
+                riskAnalysis: "Risk Analysis",
+                recommendations: "Recommendations",
+                dashboard: "Dashboard",
+                about: "About",
+                
+                // Hero section
+                heroTag: "AI climate intelligence for agriculture",
+                heroTitle: "AI-Powered Climate Intelligence for Smarter Farming",
+                heroDesc: "AgroDefence helps farmers make climate-based decisions with predictive AI insights, adaptive crop advice, and weather-aware advisory dashboards.",
+                trySmartAdvisor: "Try Smart Advisor",
+                exploreDashboard: "Explore Dashboard",
+                aiPredictLowerYield: "AI predicts 18% lower yield due to rising temperatures",
+                floodProbability: "Flood probability increased by 12% for low-lying fields",
+                detectingWeather: "Detecting local weather…",
+                
+                // Advisor section
+                smartSowingAdvisor: "Smart Sowing Advisor",
+                advisorDesc: "Use dynamic climate intelligence to choose sowing windows, irrigation levels, and fertilizer guidance tailored to your farm's conditions.",
+                inputClimateData: "Input climate & soil data",
+                temperature: "Temperature (°C)",
+                rainfall: "Rainfall (mm)",
+                soilMoisture: "Soil Moisture (%)",
+                humidity: "Humidity (%)",
+                season: "Season",
+                rabi: "Rabi",
+                kharif: "Kharif",
+                zaid: "Zaid",
+                generateRecommendation: "Generate Recommendation",
+                liveClimateStatus: "Live climate status",
+                detectingLocalWeather: "Detecting local weather…",
+                aiRecommendation: "AI Recommendation",
+                sowingGuidance: "Your sowing guidance",
+                enterValues: "Enter your climate values to receive a smart sowing window, irrigation guidance, fertilizer usage plan and AI-powered insights.",
+                bestSowingTime: "Best sowing time:",
+                irrigationLevel: "Irrigation level:",
+                fertilizerUsage: "Fertilizer usage:",
+                climateScore: "Climate score",
+                soilMoistureLevel: "Soil moisture",
+                aiConfidence: "AI confidence",
+                
+                // Risk section
+                aiCropRiskPredictor: "AI Crop Risk Predictor",
+                riskDesc: "Simulated AI logic predicts crop risk levels across heat, drought, flood, and pest threats with confidence scoring.",
+                assessClimateRisk: "Assess climate risk",
+                windSpeed: "Wind Speed (km/h)",
+                predictRisk: "Predict Risk",
+                currentCropRiskLevels: "Current crop risk levels",
+                heatRisk: "Heat Risk",
+                droughtRisk: "Drought Risk",
+                floodRisk: "Flood Risk",
+                pestInfectionRisk: "Pest Infection Risk",
+                aiConfidenceLabel: "AI Confidence",
+                confidenceDesc: "Simulated model reliability based on climate trend analysis.",
+                
+                // Recommendations
+                adaptiveCropRecommendation: "Adaptive Crop Recommendation Engine",
+                recommendDesc: "Find climate-resilient crops matched to water availability, soil moisture and current season conditions with profitability and sustainability scoring.",
+                millet: "Millet",
+                milletDesc: "Excellent drought resilience and low water dependency.",
+                rice: "Rice",
+                riceDesc: "Best for high rain and irrigated plots.",
+                wheat: "Wheat",
+                wheatDesc: "Strong in moderate climates and cooler seasons.",
+                sorghum: "Sorghum",
+                sorghumDesc: "Heat-tolerant crop with strong survival potential.",
+                maize: "Maize",
+                maizeDesc: "High yield potential with balanced moisture.",
+                pulses: "Pulses",
+                pulsesDesc: "Water-efficient and soil-enriching crop option.",
+                match: "Match",
+                sustainability: "Sustainability",
+                
+                // Dashboard
+                climateShieldDashboard: "ClimateShield Dashboard",
+                dashboardDesc: "Monitor agricultural profit trends, rainfall patterns, temperature rise, and crop survival performance in a premium analytics layout.",
+                profitTrend: "Profit Trend",
+                agriculturalProfitTrend: "Agricultural profit trend",
+                rainfallTrend: "Rainfall Trend",
+                rainfallClimatePressure: "Rainfall & climate pressure",
+                averageRainfall: "Average Rainfall",
+                temperatureRise: "Temperature Rise",
+                profitLoss: "Profit Loss",
+                cropSurvivalRate: "Crop Survival Rate",
+                aiClimateAlert: "AI Climate Alert",
+                climateAlertDesc: "AI predicts elevated flood risk for low-lying plots after an unusual 20% increase in rainfall intensity. Prioritize water channels and improve drainage for sensitive crops.",
+                farmingTip: "Farming Tip",
+                farmingTipDesc: "Shift to early morning irrigation and drought-tolerant millet varieties when soil moisture drops below 40% to preserve yield and water efficiency.",
+                
+                // About
+                aboutAgroDefence: "About AgroDefence",
+                aboutDesc: "AgroDefence is a premium AI climate agriculture platform designed to help farmers and agronomists navigate changing weather and maximize crop resilience.",
+                mission: "Mission",
+                missionDesc: "Empower climate-smart farming decisions with predictive models that turn weather data into practical sowing and risk management guidance.",
+                whatWeOffer: "What we offer",
+                offerDesc: "From smart sowing advisory to risk prediction and crop recommendations, AgroDefence blends AI simulation with a clean, investor-grade dashboard experience.",
+                
+                // Footer
+                newsletter: "Newsletter",
+                newsletterDesc: "Stay updated with the latest climate advisories and farm optimization insights.",
+                emailPlaceholder: "Enter your email",
+                subscribe: "Subscribe",
+                connect: "Connect",
+                copyright: "© 2026 AgroDefence. Built for climate-smart farming.",
+                backToTop: "Back to top",
+                
+                // Chatbot
+                agroAIAssistant: "Agro AI Assistant",
+                askAboutFarming: "Ask about farming...",
+                listening: "Listening...",
+                
+                // Languages
+                english: "English",
+                hindi: "हिन्दी",
+                kannada: "ಕನ್ನಡ",
+                tamil: "தமிழ்",
+                telugu: "తెలుగు",
+                malayalam: "മലയാളം"
+            },
+            hi: {
+                // Navigation
+                home: "होम",
+                smartAdvisor: "स्मार्ट एडवाइजर",
+                riskAnalysis: "जोखिम विश्लेषण",
+                recommendations: "सिफारिशें",
+                dashboard: "डैशबोर्ड",
+                about: "हमारे बारे में",
+                
+                // Hero section
+                heroTag: "कृषि के लिए एआई जलवायु बुद्धिमत्ता",
+                heroTitle: "स्मार्ट खेती के लिए एआई-संचालित जलवायु बुद्धिमत्ता",
+                heroDesc: "एग्रो डिफेंस किसानों को भविष्यवाणीपूर्ण एआई अंतर्दृष्टि, अनुकूल फसल सलाह और मौसम-जागरूक सलाहकार डैशबोर्ड के साथ जलवायु-आधारित निर्णय लेने में मदद करता है।",
+                trySmartAdvisor: "स्मार्ट एडवाइजर आज़माएं",
+                exploreDashboard: "डैशबोर्ड एक्सप्लोर करें",
+                aiPredictLowerYield: "एआई बढ़ती तापमान के कारण 18% कम उपज की भविष्यवाणी करता है",
+                floodProbability: "निचले इलाकों के लिए बाढ़ की संभावना 12% बढ़ गई है",
+                detectingWeather: "स्थानीय मौसम का पता लगाया जा रहा है…",
+                
+                // Advisor section
+                smartSowingAdvisor: "स्मार्ट बोआई एडवाइजर",
+                advisorDesc: "अपनी खेती की स्थितियों के अनुरूप बोआई विंडो, सिंचाई स्तर और उर्वरक मार्गदर्शन चुनने के लिए गतिशील जलवायु बुद्धिमत्ता का उपयोग करें।",
+                inputClimateData: "जलवायु और मिट्टी का डेटा इनपुट करें",
+                temperature: "तापमान (°C)",
+                rainfall: "बारिश (mm)",
+                soilMoisture: "मिट्टी की नमी (%)",
+                humidity: "नमी (%)",
+                season: "मौसम",
+                rabi: "रबी",
+                kharif: "खरीफ",
+                zaid: "जायद",
+                generateRecommendation: "सिफारिश जनरेट करें",
+                liveClimateStatus: "लाइव जलवायु स्थिति",
+                detectingLocalWeather: "स्थानीय मौसम का पता लगाया जा रहा है…",
+                aiRecommendation: "एआई सिफारिश",
+                sowingGuidance: "आपका बोआई मार्गदर्शन",
+                enterValues: "स्मार्ट बोआई विंडो, सिंचाई मार्गदर्शन, उर्वरक उपयोग योजना और एआई-संचालित अंतर्दृष्टि प्राप्त करने के लिए अपनी जलवायु मान दर्ज करें।",
+                bestSowingTime: "सर्वोत्तम बोआई समय:",
+                irrigationLevel: "सिंचाई स्तर:",
+                fertilizerUsage: "उर्वरक उपयोग:",
+                climateScore: "जलवायु स्कोर",
+                soilMoistureLevel: "मिट्टी की नमी",
+                aiConfidence: "एआई विश्वास",
+                
+                // Risk section
+                aiCropRiskPredictor: "एआई फसल जोखिम भविष्यवाणी",
+                riskDesc: "सिमुलेटेड एआई लॉजिक गर्मी, सूखे, बाढ़ और कीट खतरों में फसल जोखिम स्तर की भविष्यवाणी करता है जिसमें विश्वास स्कोरिंग है।",
+                assessClimateRisk: "जलवायु जोखिम का आकलन करें",
+                windSpeed: "हवा की गति (km/h)",
+                predictRisk: "जोखिम की भविष्यवाणी करें",
+                currentCropRiskLevels: "वर्तमान फसल जोखिम स्तर",
+                heatRisk: "गर्मी जोखिम",
+                droughtRisk: "सूखा जोखिम",
+                floodRisk: "बाढ़ जोखिम",
+                pestInfectionRisk: "कीट संक्रमण जोखिम",
+                aiConfidenceLabel: "एआई विश्वास",
+                confidenceDesc: "जलवायु प्रवृत्ति विश्लेषण के आधार पर सिमुलेटेड मॉडल विश्वसनीयता।",
+                
+                // Recommendations
+                adaptiveCropRecommendation: "अनुकूल फसल सिफारिश इंजन",
+                recommendDesc: "लाभप्रदता और स्थिरता स्कोरिंग के साथ पानी की उपलब्धता, मिट्टी की नमी और वर्तमान मौसम स्थितियों से मेल खाने वाली जलवायु-लचीली फसलें खोजें।",
+                millet: "बाजरा",
+                milletDesc: "उत्कृष्ट सूखा लचीलापन और कम पानी निर्भरता।",
+                rice: "चावल",
+                riceDesc: "उच्च बारिश और सिंचित खेतों के लिए सबसे अच्छा।",
+                wheat: "गेहूं",
+                wheatDesc: "मध्यम जलवायु और ठंडे मौसमों में मजबूत।",
+                sorghum: "ज्वार",
+                sorghumDesc: "गर्मी सहिष्णु फसल जिसमें मजबूत अस्तित्व क्षमता है।",
+                maize: "मक्का",
+                maizeDesc: "संतुलित नमी के साथ उच्च उपज क्षमता।",
+                pulses: "दालें",
+                pulsesDesc: "जल-कुशल और मिट्टी-समृद्ध फसल विकल्प।",
+                match: "मैच",
+                sustainability: "स्थिरता",
+                
+                // Dashboard
+                climateShieldDashboard: "क्लाइमेटशील्ड डैशबोर्ड",
+                dashboardDesc: "प्रीमियम एनालिटिक्स लेआउट में कृषि लाभ प्रवृत्तियों, बारिश पैटर्न, तापमान वृद्धि और फसल अस्तित्व प्रदर्शन की निगरानी करें।",
+                profitTrend: "लाभ प्रवृत्ति",
+                agriculturalProfitTrend: "कृषि लाभ प्रवृत्ति",
+                rainfallTrend: "बारिश प्रवृत्ति",
+                rainfallClimatePressure: "बारिश और जलवायु दबाव",
+                averageRainfall: "औसत बारिश",
+                temperatureRise: "तापमान वृद्धि",
+                profitLoss: "लाभ हानि",
+                cropSurvivalRate: "फसल अस्तित्व दर",
+                aiClimateAlert: "एआई जलवायु अलर्ट",
+                climateAlertDesc: "एआई बारिश तीव्रता में असामान्य 20% वृद्धि के बाद निचले खेतों के लिए बढ़े हुए बाढ़ जोखिम की भविष्यवाणी करता है। संवेदनशील फसलों के लिए पानी के चैनलों को प्राथमिकता दें और निकासी में सुधार करें।",
+                farmingTip: "खेती टिप",
+                farmingTipDesc: "मिट्टी की नमी 40% से नीचे गिरने पर सुबह की सिंचाई में बदलाव करें और सूखा-सहिष्णु बाजरा किस्मों का उपयोग करें ताकि उपज और पानी की दक्षता संरक्षित रहे।",
+                
+                // About
+                aboutAgroDefence: "एग्रो डिफेंस के बारे में",
+                aboutDesc: "एग्रो डिफेंस एक प्रीमियम एआई जलवायु कृषि प्लेटफॉर्म है जिसे किसानों और कृषि विशेषज्ञों को बदलते मौसम से नेविगेट करने और फसल लचीलापन को अधिकतम करने में मदद करने के लिए डिज़ाइन किया गया है।",
+                mission: "मिशन",
+                missionDesc: "व्यावहारिक बोआई और जोखिम प्रबंधन मार्गदर्शन में जलवायु डेटा को बदलने वाले भविष्यवाणीपूर्ण मॉडलों के साथ जलवायु-स्मार्ट खेती निर्णयों को सशक्त बनाएं।",
+                whatWeOffer: "हम क्या ऑफर करते हैं",
+                offerDesc: "स्मार्ट बोआई सलाह से लेकर जोखिम भविष्यवाणी और फसल सिफारिशों तक, एग्रो डिफेंस एआई सिमुलेशन को एक क्लीन, इन्वेस्टर-ग्रेड डैशबोर्ड अनुभव के साथ जोड़ता है।",
+                
+                // Footer
+                newsletter: "न्यूज़लेटर",
+                newsletterDesc: "नवीनतम जलवायु सलाह और खेती अनुकूलन अंतर्दृष्टि से अपडेट रहें।",
+                emailPlaceholder: "अपना ईमेल दर्ज करें",
+                subscribe: "सब्स्क्राइब करें",
+                connect: "कनेक्ट करें",
+                copyright: "© 2026 एग्रो डिफेंस। जलवायु-स्मार्ट खेती के लिए निर्मित।",
+                backToTop: "शीर्ष पर वापस जाएं",
+                
+                // Chatbot
+                agroAIAssistant: "एग्रो एआई असिस्टेंट",
+                askAboutFarming: "खेती के बारे में पूछें...",
+                listening: "सुन रहा हूं...",
+                
+                // Languages
+                english: "English",
+                hindi: "हिन्दी",
+                kannada: "ಕನ್ನಡ",
+                tamil: "தமிழ்",
+                telugu: "తెలుగు",
+                malayalam: "മലയാളം"
+            },
+            kn: {
+                // Navigation
+                home: "ಮುಖ್ಯ ಪುಟ",
+                smartAdvisor: "ಸ್ಮಾರ್ಟ್ ಸಲಹೆಗಾರ",
+                riskAnalysis: "ಅಪಾಯ ವಿಶ್ಲೇಷಣೆ",
+                recommendations: "ಶಿಫಾರಸುಗಳು",
+                dashboard: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+                about: "ನಮ್ಮ ಬಗ್ಗೆ",
+                
+                // Hero section
+                heroTag: "ಕೃಷಿಗಾಗಿ AI ಜಲವಾಯು ಬುದ್ಧಿಮತ್ತೆ",
+                heroTitle: "ಸ್ಮಾರ್ಟ್ ಕೃಷಿಗಾಗಿ AI-ಚಾಲಿತ ಜಲವಾಯು ಬುದ್ಧಿಮತ್ತೆ",
+                heroDesc: "ಅಗ್ರೋ ಡಿಫೆನ್ಸ್ ಕೃಷಿಕರಿಗೆ ಭವಿಷ್ಯವಾಣಿ AI ಒಳನೋಟಗಳು, ಅನುಕೂಲ ಕೃಷಿ ಸಲಹೆ ಮತ್ತು ಹವಾಮಾನ-ಜಾಗೃತ ಸಲಹೆಗಾರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗಳೊಂದಿಗೆ ಜಲವಾಯು ಆಧಾರಿತ ನಿರ್ಧಾರಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.",
+                trySmartAdvisor: "ಸ್ಮಾರ್ಟ್ ಸಲಹೆಗಾರವನ್ನು ಪ್ರಯತ್ನಿಸಿ",
+                exploreDashboard: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಅನ್ವೇಷಿಸಿ",
+                aiPredictLowerYield: "AI ಹೆಚ್ಚುತ್ತಿರುವ ತಾಪಮಾನದಿಂದಾಗಿ 18% ಕಡಿಮೆ ಉತ್ಪಾದನೆಯನ್ನು ಭವಿಷ್ಯವಾಣಿ ಮಾಡುತ್ತದೆ",
+                floodProbability: "ಕೆಳಗಿನ ಪ್ರದೇಶಗಳಿಗೆ ಪ್ರವಾಹದ ಸಾಧ್ಯತೆ 12% ಹೆಚ್ಚಾಗಿದೆ",
+                detectingWeather: "ಸ್ಥಳೀಯ ಹವಾಮಾನವನ್ನು ಪತ್ತೆ ಮಾಡುತ್ತಿದೆ…",
+                
+                // Advisor section
+                smartSowingAdvisor: "ಸ್ಮಾರ್ಟ್ ಬೀಜ ಬಿತ್ತನೆ ಸಲಹೆಗಾರ",
+                advisorDesc: "ನಿಮ್ಮ ಕೃಷಿ ಸ್ಥಿತಿಗಳಿಗೆ ಅನುಗುಣವಾಗಿ ಬೀಜ ಬಿತ್ತನೆ ವಿಂಡೋಗಳು, ನೀರಾವರಿ ಮಟ್ಟಗಳು ಮತ್ತು ಗೊಬ್ಬರ ಮಾರ್ಗದರ್ಶನವನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ಡೈನಾಮಿಕ್ ಜಲವಾಯು ಬುದ್ಧಿಮತ್ತೆಯನ್ನು ಬಳಸಿ.",
+                inputClimateData: "ಜಲವಾಯು ಮತ್ತು ಮಣ್ಣಿನ ಡೇಟಾವನ್ನು ಇನ್‌ಪುಟ್ ಮಾಡಿ",
+                temperature: "ತಾಪಮಾನ (°C)",
+                rainfall: "ಮಳೆ (mm)",
+                soilMoisture: "ಮಣ್ಣಿನ ತೇವಾಂಶ (%)",
+                humidity: "ಆರ್ದ್ರತೆ (%)",
+                season: "ಕಾಲ",
+                rabi: "ರಬಿ",
+                kharif: "ಖರೀಫ್",
+                zaid: "ಜೈದ್",
+                generateRecommendation: "ಶಿಫಾರಸು ಉತ್ಪಾದಿಸಿ",
+                liveClimateStatus: "ಲೈವ್ ಜಲವಾಯು ಸ್ಥಿತಿ",
+                detectingLocalWeather: "ಸ್ಥಳೀಯ ಹವಾಮಾನವನ್ನು ಪತ್ತೆ ಮಾಡುತ್ತಿದೆ…",
+                aiRecommendation: "AI ಶಿಫಾರಸು",
+                sowingGuidance: "ನಿಮ್ಮ ಬೀಜ ಬಿತ್ತನೆ ಮಾರ್ಗದರ್ಶನ",
+                enterValues: "ಸ್ಮಾರ್ಟ್ ಬೀಜ ಬಿತ್ತನೆ ವಿಂಡೋ, ನೀರಾವರಿ ಮಾರ್ಗದರ್ಶನ, ಗೊಬ್ಬರ ಬಳಕೆ ಯೋಜನೆ ಮತ್ತು AI-ಚಾಲಿತ ಒಳನೋಟಗಳನ್ನು ಪಡೆಯಲು ನಿಮ್ಮ ಜಲವಾಯು ಮೌಲ್ಯಗಳನ್ನು ನಮೂದಿಸಿ.",
+                bestSowingTime: "ಉತ್ತಮ ಬೀಜ ಬಿತ್ತನೆ ಸಮಯ:",
+                irrigationLevel: "ನೀರಾವರಿ ಮಟ್ಟ:",
+                fertilizerUsage: "ಗೊಬ್ಬರ ಬಳಕೆ:",
+                climateScore: "ಜಲವಾಯು ಸ್ಕೋರ್",
+                soilMoistureLevel: "ಮಣ್ಣಿನ ತೇವಾಂಶ",
+                aiConfidence: "AI ನಂಬಿಕೆ",
+                
+                // Risk section
+                aiCropRiskPredictor: "AI ಕೃಷಿ ಅಪಾಯ ಭವಿಷ್ಯವಾಣಿ",
+                riskDesc: "ಸಿಮ್ಯುಲೇಟೆಡ್ AI ಲಾಜಿಕ್ ಶಾಖ, ಒಣಗುವಿಕೆ, ಪ್ರವಾಹ ಮತ್ತು ಕೀಟ ಅಪಾಯಗಳಲ್ಲಿ ಕೃಷಿ ಅಪಾಯ ಮಟ್ಟಗಳನ್ನು ಭವಿಷ್ಯವಾಣಿ ಮಾಡುತ್ತದೆ ನಂಬಿಕೆ ಸ್ಕೋರಿಂಗ್‌ನೊಂದಿಗೆ.",
+                assessClimateRisk: "ಜಲವಾಯು ಅಪಾಯವನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡಿ",
+                windSpeed: "ಗಾಳಿಯ ವೇಗ (km/h)",
+                predictRisk: "ಅಪಾಯವನ್ನು ಭವಿಷ್ಯವಾಣಿ ಮಾಡಿ",
+                currentCropRiskLevels: "ಪ್ರಸ್ತುತ ಕೃಷಿ ಅಪಾಯ ಮಟ್ಟಗಳು",
+                heatRisk: "ಶಾಖ ಅಪಾಯ",
+                droughtRisk: "ಒಣಗುವಿಕೆ ಅಪಾಯ",
+                floodRisk: "ಪ್ರವಾಹ ಅಪಾಯ",
+                pestInfectionRisk: "ಕೀಟ ಸೋಂಕು ಅಪಾಯ",
+                aiConfidenceLabel: "AI ನಂಬಿಕೆ",
+                confidenceDesc: "ಜಲವಾಯು ಪ್ರವೃತ್ತಿ ವಿಶ್ಲೇಷಣೆಯ ಆಧಾರದ ಮೇಲೆ ಸಿಮ್ಯುಲೇಟೆಡ್ ಮಾಡೆಲ್ ವಿಶ್ವಾಸಾರ್ಹತೆ.",
+                
+                // Recommendations
+                adaptiveCropRecommendation: "ಅನುಕೂಲ ಕೃಷಿ ಶಿಫಾರಸು ಎಂಜಿನ್",
+                recommendDesc: "ಲಾಭೋ orientation ಮತ್ತು ಸುಸ್ಥಿರತೆ ಸ್ಕೋರಿಂಗ್‌ನೊಂದಿಗೆ ನೀರಿನ ಲಭ್ಯತೆ, ಮಣ್ಣಿನ ತೇವಾಂಶ ಮತ್ತು ಪ್ರಸ್ತುತ ಕಾಲ ಸ್ಥಿತಿಗಳಿಗೆ ಹೊಂದಿಕೆಯಾಗುವ ಜಲವಾಯು-ಸ್ಥಿರ ಕೃಷಿಗಳನ್ನು ಹುಡುಕಿ.",
+                millet: "ರಾಗಿ",
+                milletDesc: "ಅತ್ಯುತ್ತಮ ಒಣಗುವಿಕೆ ಸ್ಥಿರತೆ ಮತ್ತು ಕಡಿಮೆ ನೀರ ಅವಲಂಬನೆ.",
+                rice: "ಅಕ್ಕಿ",
+                riceDesc: "ಹೆಚ್ಚಿನ ಮಳೆ ಮತ್ತು ನೀರಾವರಿ ಜಮೀನುಗಳಿಗೆ ಉತ್ತಮ.",
+                wheat: "ಗೋಧಿ",
+                wheatDesc: "ಮಧ್ಯಮ ಜಲವಾಯು ಮತ್ತು ತಣ್ಣನೆಯ ಕಾಲಗಳಲ್ಲಿ ಬಲವಾದ.",
+                sorghum: "ಜೋಳ",
+                sorghumDesc: "ಶಾಖ ಸಹಿಷ್ಣು ಕೃಷಿ ಬಲವಾದ ಅಸ್ತಿತ್ವ ಸಾಮರ್ಥ್ಯದೊಂದಿಗೆ.",
+                maize: "ಮೆಕ್ಕೆಜೋಳ",
+                maizeDesc: "ಸಮತೋಲಿತ ತೇವಾಂಶದೊಂದಿಗೆ ಹೆಚ್ಚಿನ ಉತ್ಪಾದನೆ ಸಾಮರ್ಥ್ಯ.",
+                pulses: "ಹತ್ತಿ ಕಾಳುಗಳು",
+                pulsesDesc: "ನೀರ-ಕುಶಲ ಮತ್ತು ಮಣ್ಣು-ಸಮೃದ್ಧ ಕೃಷಿ ಆಯ್ಕೆ.",
+                match: "ಹೊಂದಾಣಿಕೆ",
+                sustainability: "ಸುಸ್ಥಿರತೆ",
+                
+                // Dashboard
+                climateShieldDashboard: "ಕ್ಲೈಮೇಟ್ ಶೀಲ್ಡ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+                dashboardDesc: "ಪ್ರೀಮಿಯಂ ಅನಲಿಟಿಕ್ಸ್ ಲೇಔಟ್‌ನಲ್ಲಿ ಕೃಷಿ ಲಾಭ ಪ್ರವೃತ್ತಿಗಳು, ಮಳೆ ಮಾದರಿಗಳು, ತಾಪಮಾನ ಹೆಚ್ಚಳ ಮತ್ತು ಕೃಷಿ ಅಸ್ತಿತ್ವ ಕಾರ್ಯಕ್ಷಮತೆಯನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ.",
+                profitTrend: "ಲಾಭ ಪ್ರವೃತ್ತಿ",
+                agriculturalProfitTrend: "ಕೃಷಿ ಲಾಭ ಪ್ರವೃತ್ತಿ",
+                rainfallTrend: "ಮಳೆ ಪ್ರವೃತ್ತಿ",
+                rainfallClimatePressure: "ಮಳೆ ಮತ್ತು ಜಲವಾಯು ಒತ್ತಡ",
+                averageRainfall: "ಸರಾಸರಿ ಮಳೆ",
+                temperatureRise: "ತಾಪಮಾನ ಹೆಚ್ಚಳ",
+                profitLoss: "ಲಾಭ ನಷ್ಟ",
+                cropSurvivalRate: "ಕೃಷಿ ಅಸ್ತಿತ್ವ ದರ",
+                aiClimateAlert: "AI ಜಲವಾಯು ಎಚ್ಚರಿಕೆ",
+                climateAlertDesc: "AI ಮಳೆ ತೀವ್ರತೆಯಲ್ಲಿ ಅಸಾಮಾನ್ಯ 20% ಹೆಚ್ಚಳದ ನಂತರ ಕೆಳಗಿನ ಜಮೀನುಗಳಿಗೆ ಹೆಚ್ಚಿದ ಪ್ರವಾಹ ಅಪಾಯವನ್ನು ಭವಿಷ್ಯವಾಣಿ ಮಾಡುತ್ತದೆ. ಸೂಕ್ಷ್ಮ ಕೃಷಿಗಳಿಗೆ ನೀರಿ ಚಾನೆಲ್‌ಗಳನ್ನು ಆದ್ಯತೆ ನೀಡಿ ಮತ್ತು ಡ್ರೇನೇಜ್ ಅನ್ನು ಸುಧಾರಿಸಿ.",
+                farmingTip: "ಕೃಷಿ ಸಲಹೆ",
+                farmingTipDesc: "ಮಣ್ಣಿನ ತೇವಾಂಶ 40% ಕೆಳಗೆ ಇಳಿದಾಗ ಬೆಳಗ್ಗೆ ನೀರಾವರಿಗೆ ಬದಲಾಯಿಸಿ ಮತ್ತು ಒಣಗುವಿಕೆ-ಸಹಿಷ್ಣು ರಾಗಿ ಜಾತಿಗಳನ್ನು ಬಳಸಿ ಉತ್ಪಾದನೆ ಮತ್ತು ನೀರಿ ದಕ್ಷತೆಯನ್ನು ಸಂರಕ್ಷಿಸಲು.",
+                
+                // About
+                aboutAgroDefence: "ಅಗ್ರೋ ಡಿಫೆನ್ಸ್ ಬಗ್ಗೆ",
+                aboutDesc: "ಅಗ್ರೋ ಡಿಫೆನ್ಸ್ ಕೃಷಿಕರು ಮತ್ತು ಕೃಷಿ ತಜ್ಞರು ಬದಲಾಯಿಸುತ್ತಿರುವ ಹವಾಮಾನವನ್ನು ನ್ಯಾವಿಗೇಟ್ ಮಾಡಲು ಮತ್ತು ಕೃಷಿ ಸ್ಥಿರತೆಯನ್ನು ಗರಿಷ್ಠಗೊಳಿಸಲು ಸಹಾಯ ಮಾಡಲು ವಿನ್ಯಾಸಗೊಳಿಸಲಾದ ಪ್ರೀಮಿಯಂ AI ಜಲವಾಯು ಕೃಷಿ ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಆಗಿದೆ.",
+                mission: "ಧ್ಯೇಯ",
+                missionDesc: "ವ್ಯಾವಹಾರಿಕ ಬೀಜ ಬಿತ್ತನೆ ಮತ್ತು ಅಪಾಯ ನಿರ್ವಹಣೆ ಮಾರ್ಗದರ್ಶನದಲ್ಲಿ ಜಲವಾಯು ಡೇಟಾವನ್ನು ಬದಲಾಯಿಸುವ ಭವಿಷ್ಯವಾಣಿ ಮಾಡೆಲ್‌ಗಳೊಂದಿಗೆ ಜಲವಾಯು-ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ನಿರ್ಧಾರಗಳನ್ನು ಶಕ್ತಿಗೊಳಿಸಿ.",
+                whatWeOffer: "ನಾವು ಏನು ನೀಡುತ್ತೇವೆ",
+                offerDesc: "ಸ್ಮಾರ್ಟ್ ಬೀಜ ಬಿತ್ತನೆ ಸಲಹೆಯಿಂದ ಅಪಾಯ ಭವಿಷ್ಯವಾಣಿ ಮತ್ತು ಕೃಷಿ ಶಿಫಾರಸುಗಳವರೆಗೆ, ಅಗ್ರೋ ಡಿಫೆನ್ಸ್ AI ಸಿಮ್ಯುಲೇಶನ್ ಅನ್ನು ಕ್ಲೀನ್, ಇನ್ವೆಸ್ಟರ್-ಗ್ರೇಡ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಅನುಭವದೊಂದಿಗೆ ಬ್ಲೆಂಡ್ ಮಾಡುತ್ತದೆ.",
+                
+                // Footer
+                newsletter: "ಸುದ್ದಿಪತ್ರಿಕೆ",
+                newsletterDesc: "ಇತ್ತೀಚಿನ ಜಲವಾಯು ಸಲಹೆಗಳು ಮತ್ತು ಕೃಷಿ ಆಪ್ಟಿಮೈಸೇಶನ್ ಒಳನೋಟಗಳಿಂದ ಅಪ್‌ಡೇಟ್ ಆಗಿರಿ.",
+                emailPlaceholder: "ನಿಮ್ಮ ಇಮೇಲ್ ಅನ್ನು ನಮೂದಿಸಿ",
+                subscribe: "ಚಂದಾದಾರಿಕೆ ಮಾಡಿ",
+                connect: "ಸಂಪರ್ಕಿಸಿ",
+                copyright: "© 2026 ಅಗ್ರೋ ಡಿಫೆನ್ಸ್. ಜಲವಾಯು-ಸ್ಮಾರ್ಟ್ ಕೃಷಿಗಾಗಿ ನಿರ್ಮಿಸಲಾಗಿದೆ.",
+                backToTop: "ಮೇಲಕ್ಕೆ ಹಿಂತಿರುಗಿ",
+                
+                // Chatbot
+                agroAIAssistant: "ಅಗ್ರೋ AI ಸಹಾಯಕ",
+                askAboutFarming: "ಕೃಷಿ ಬಗ್ಗೆ ಕೇಳಿ...",
+                listening: "ಕೇಳುತ್ತಿದ್ದೇನೆ...",
+                
+                // Languages
+                english: "English",
+                hindi: "हिन्दी",
+                kannada: "ಕನ್ನಡ",
+                tamil: "தமிழ்",
+                telugu: "తెలుగు",
+                malayalam: "മലയാളം"
+            },
+            ta: {
+                // Navigation
+                home: "முகப்பு",
+                smartAdvisor: "ஸ்மார்ட் ஆலோசகர்",
+                riskAnalysis: "அபாய பகுப்பாய்வு",
+                recommendations: "பரிந்துரைகள்",
+                dashboard: "டாஷ்போர்டு",
+                about: "எங்களைப் பற்றி",
+                
+                // Hero section
+                heroTag: "விவசாயத்திற்கான AI காலநிலை புத்திசாலித்தனம்",
+                heroTitle: "ஸ்மார்ட் விவசாயத்திற்கான AI-இயக்கப்படும் காலநிலை புத்திசாலித்தனம்",
+                heroDesc: "அக்ரோ டிஃபென்ஸ் விவசாயிகளுக்கு காலநிலை அடிப்படையிலான முடிவுகளை எடுக்க உதவுகிறது முன்கணிப்பு AI நுண்ணறிவுகள், தகவமைக்கும் பயிர் ஆலோசனை மற்றும் வானிலை-விழிப்புணர்வு ஆலோசகர் டாஷ்போர்டுகளுடன்.",
+                trySmartAdvisor: "ஸ்மார்ட் ஆலோசகரை முயற்சிக்கவும்",
+                exploreDashboard: "டாஷ்போர்டை ஆராயவும்",
+                aiPredictLowerYield: "AI அதிகரிக்கும் வெப்பநிலையால் 18% குறைந்த விளைச்சலை முன்கணிக்கிறது",
+                floodProbability: "குறைந்த பகுதிகளுக்கு வெள்ள அபாயம் 12% அதிகரித்துள்ளது",
+                detectingWeather: "உள்ளூரி வானிலையை கண்டறிவது…",
+                
+                // Advisor section
+                smartSowingAdvisor: "ஸ்மார்ட் விதைப்பு ஆலோசகர்",
+                advisorDesc: "உங்கள் விவசாய நிலைமைகளுக்கு ஏற்ற விதைப்பு சாளரங்கள், நீர்ப்பாசன நிலைகள் மற்றும் உர ஆலோசனையை தேர்ந்தெடுக்க டைனமிக் காலநிலை புத்திசாலித்தனத்தைப் பயன்படுத்தவும்.",
+                inputClimateData: "காலநிலை மற்றும் மண் தரவை உள்ளீடு செய்யவும்",
+                temperature: "வெப்பநிலை (°C)",
+                rainfall: "மழை (mm)",
+                soilMoisture: "மண் ஈரப்பதம் (%)",
+                humidity: "ஈரப்பதம் (%)",
+                season: "பருவம்",
+                rabi: "ராபி",
+                kharif: "கரிஃப்",
+                zaid: "ஜைத்",
+                generateRecommendation: "பரிந்துரையை உருவாக்கு",
+                liveClimateStatus: "நேரடி காலநிலை நிலை",
+                detectingLocalWeather: "உள்ளூரி வானிலையை கண்டறிவது…",
+                aiRecommendation: "AI பரிந்துரை",
+                sowingGuidance: "உங்கள் விதைப்பு வழிகாட்டி",
+                enterValues: "ஸ்மார்ட் விதைப்பு சாளரம், நீர்ப்பாசன வழிகாட்டி, உர பயன்பாட்டுத் திட்டம் மற்றும் AI-இயக்கப்படும் நுண்ணறிவுகளைப் பெற உங்கள் காலநிலை மதிப்புகளை உள்ளீடு செய்யவும்.",
+                bestSowingTime: "சிறந்த விதைப்பு நேரம்:",
+                irrigationLevel: "நீர்ப்பாசன நிலை:",
+                fertilizerUsage: "உர பயன்பாடு:",
+                climateScore: "காலநிலை மதிப்பெண்",
+                soilMoistureLevel: "மண் ஈரப்பதம்",
+                aiConfidence: "AI நம்பிக்கை",
+                
+                // Risk section
+                aiCropRiskPredictor: "AI பயிர் அபாய முன்கணிப்பு",
+                riskDesc: "சிமுலேட்டட் AI லாஜிக் வெப்பம், வறட்சி, வெள்ளம் மற்றும் பூச்சி அபாயங்களில் பயிர் அபாய நிலைகளை முன்கணிக்கிறது நம்பிக்கை மதிப்பெண்ணுடன்.",
+                assessClimateRisk: "காலநிலை அபாயத்தை மதிப்பிடு",
+                windSpeed: "காற்று விரைவு (km/h)",
+                predictRisk: "அபாயத்தை முன்கணி",
+                currentCropRiskLevels: "தற்போதைய பயிர் அபாய நிலைகள்",
+                heatRisk: "வெப்ப அபாயம்",
+                droughtRisk: "வறட்சி அபாயம்",
+                floodRisk: "வெள்ள அபாயம்",
+                pestInfectionRisk: "பூச்சி தொற்று அபாயம்",
+                aiConfidenceLabel: "AI நம்பிக்கை",
+                confidenceDesc: "காலநிலை போக்கு பகுப்பாய்வின் அடிப்படையில் சிமுலேட்டட் மாடல் நம்பகத்தன்மை.",
+                
+                // Recommendations
+                adaptiveCropRecommendation: "தகவமைக்கும் பயிர் பரிந்துரை இயந்திரம்",
+                recommendDesc: "லாபம் மற்றும் நிலைத்தன்மை மதிப்பெண்ணுடன் நீர் கிடைப்பு, மண் ஈரப்பதம் மற்றும் தற்போதைய பருவ நிலைமைகளுக்கு பொருந்தும் காலநிலை-உறுதியான பயிர்களைக் கண்டறியவும்.",
+                millet: "கம்பு",
+                milletDesc: "சிறந்த வறட்சி உறுதித்தன்மை மற்றும் குறைந்த நீர் சார்பு.",
+                rice: "அரிசி",
+                riceDesc: "அதிக மழை மற்றும் நீர்ப்பாசன நிலங்களுக்கு சிறந்தது.",
+                wheat: "கோதுமை",
+                wheatDesc: "மிதமான காலநிலை மற்றும் குளிர்காலங்களில் வலிமையானது.",
+                sorghum: "சோளம்",
+                sorghumDesc: "வெப்பம் தாங்கும் பயிர் வலிமையான உயிர்வாழும் திறனுடன்.",
+                maize: "சோளம்",
+                maizeDesc: "சமநிலை ஈரப்பதத்துடன் அதிக விளைச்சல் திறன்.",
+                pulses: "பருப்பு வகைகள்",
+                pulsesDesc: "நீர்-திறமையான மற்றும் மண்-செழிப்பான பயிர் விருப்பம்.",
+                match: "பொருத்தம்",
+                sustainability: "நிலைத்தன்மை",
+                
+                // Dashboard
+                climateShieldDashboard: "கிளைமேட் ஷீல்ட் டாஷ்போர்டு",
+                dashboardDesc: "பிரீமியம் அனலிட்டிக்ஸ் அமைப்பில் விவசாய லாப போக்குகள், மழை முறைகள், வெப்பநிலை அதிகரிப்பு மற்றும் பயிர் உயிர்வாழும் செயல்திறனை கண்காணிக்கவும்.",
+                profitTrend: "லாப போக்கு",
+                agriculturalProfitTrend: "விவசாய லாப போக்கு",
+                rainfallTrend: "மழை போக்கு",
+                rainfallClimatePressure: "மழை மற்றும் காலநிலை அழுத்தம்",
+                averageRainfall: "சராசரி மழை",
+                temperatureRise: "வெப்பநிலை அதிகரிப்பு",
+                profitLoss: "லாப இழப்பு",
+                cropSurvivalRate: "பயிர் உயிர்வாழும் விகிதம்",
+                aiClimateAlert: "AI காலநிலை எச்சரிக்கை",
+                climateAlertDesc: "AI மழை தீவிரத்தில் அசாதாரண 20% அதிகரிப்புக்குப் பிறகு குறைந்த நிலங்களுக்கு அதிகரித்த வெள்ள அபாயத்தை முன்கணிக்கிறது. உணர்திறன் கொண்ட பயிர்களுக்கு நீர் சேனல்களை முன்னுரிமை செய்து வடிகாலை மேம்படுத்தவும்.",
+                farmingTip: "விவசாய உதவிக்குறிப்பு",
+                farmingTipDesc: "மண் ஈரப்பதம் 40% குறைவாக இருக்கும்போது காலை நீர்ப்பாசனத்திற்கு மாற்றி வறட்சி-தாங்கும் கம்பு வகைகளைப் பயன்படுத்தி விளைச்சல் மற்றும் நீர் திறனைப் பாதுகாக்கவும்.",
+                
+                // About
+                aboutAgroDefence: "அக்ரோ டிஃபென்ஸ் பற்றி",
+                aboutDesc: "அக்ரோ டிஃபென்ஸ் விவசாயிகள் மற்றும் விவசாய நிபுணர்கள் மாறும் வானிலையை வழிநடத்தவும் பயிர் உறுதித்தன்மையை அதிகப்படுத்தவும் உதவும் பிரீமியம் AI காலநிலை விவசாய தளமாகும்.",
+                mission: "நோக்கம்",
+                missionDesc: "நடைமுறை விதைப்பு மற்றும் அபாய மேலாண்மை வழிகாட்டலில் காலநிலை தரவை மாற்றும் முன்கணிப்பு மாடல்களுடன் காலநிலை-ஸ்மார்ட் விவசாய முடிவுகளை மேம்படுத்தவும்.",
+                whatWeOffer: "நாங்கள் வழங்குவது",
+                offerDesc: "ஸ்மார்ட் விதைப்பு ஆலோசனையிலிருந்து அபாய முன்கணிப்பு மற்றும் பயிர் பரிந்துரைகள் வரை, அக்ரோ டிஃபென்ஸ் AI சிமுலேஷனை ஒரு தூய்மையான, முதலீட்டாளர்-தர டாஷ்போர்டு அனுபவத்துடன் இணைக்கிறது.",
+                
+                // Footer
+                newsletter: "செய்திமடல்",
+                newsletterDesc: "சமீபத்திய காலநிலை ஆலோசனைகள் மற்றும் விவசாய மேம்பாட்டு நுண்ணறிவுகளிலிருந்து புதுப்பிக்கப்பட்டிருங்கள்.",
+                emailPlaceholder: "உங்கள் மின்னஞ்சலை உள்ளீடு செய்யவும்",
+                subscribe: "குழுசேரவும்",
+                connect: "இணைக்கவும்",
+                copyright: "© 2026 அக்ரோ டிஃபென்ஸ். காலநிலை-ஸ்மார்ட் விவசாயத்திற்காக கட்டப்பட்டது.",
+                backToTop: "மேலே செல்ல",
+                
+                // Chatbot
+                agroAIAssistant: "அக்ரோ AI உதவியாளர்",
+                askAboutFarming: "விவசாயத்தைப் பற்றி கேளுங்கள்...",
+                listening: "கேட்கிறேன்...",
+                
+                // Languages
+                english: "English",
+                hindi: "हिन्दी",
+                kannada: "ಕನ್ನಡ",
+                tamil: "தமிழ்",
+                telugu: "తెలుగు",
+                malayalam: "മലയാളം"
+            },
+            te: {
+                // Navigation
+                home: "హోమ్",
+                smartAdvisor: "స్మార్ట్ అడ్వైజర్",
+                riskAnalysis: "రిస్క్ విశ్లేషణ",
+                recommendations: "సిఫార్సులు",
+                dashboard: "డ్యాష్‌బోర్డ్",
+                about: "మా గురించి",
+                
+                // Hero section
+                heroTag: "వ్యవసాయం కోసం AI వాతావరణ బుద్ధిమత్త",
+                heroTitle: "స్మార్ట్ వ్యవసాయం కోసం AI-డ్రైవ్ చేసిన వాతావరణ బుద్ధిమత్త",
+                heroDesc: "అగ్రో డిఫెన్స్ వ్యవసాయదారులకు వాతావరణ ఆధారిత నిర్ణయాలు తీసుకోవడంలో సహాయపడుతుంది భవిష్యత్తు AI అంతర్దృష్టులు, అనుకూల పంట సలహాలు మరియు వాతావరణ-అవగాహన అడ్వైజర్ డ్యాష్‌బోర్డ్‌లతో.",
+                trySmartAdvisor: "స్మార్ట్ అడ్వైజర్‌ను ప్రయత్నించండి",
+                exploreDashboard: "డ్యాష్‌బోర్డ్‌ను అన్వేషించండి",
+                aiPredictLowerYield: "AI పెరుగుతున్న ఉష్ణోగ్రత వల్ల 18% తక్కువ దిగుబడిని అంచనా వేస్తుంది",
+                floodProbability: "దిగువ ప్రాంతాలకు వరిగా అవకాశం 12% పెరిగింది",
+                detectingWeather: "స్థానిక వాతావరణాన్ని గుర్తించడం…",
+                
+                // Advisor section
+                smartSowingAdvisor: "స్మార్ట్ విత్తన సలహాదారు",
+                advisorDesc: "మీ వ్యవసాయ పరిస్థితులకు అనుగుణంగా విత్తన విండోలు, నీటిపారుదల స్థాయిలు మరియు ఎరువు మార్గదర్శకత్వాన్ని ఎంచుకోవడానికి డైనమిక్ వాతావరణ బుద్ధిమత్తను ఉపయోగించండి.",
+                inputClimateData: "వాతావరణ మరియు మట్టి డేటాను ఇన్‌పుట్ చేయండి",
+                temperature: "ఉష్ణోగ్రత (°C)",
+                rainfall: "వర్షం (mm)",
+                soilMoisture: "మట్టి తేమ (°)",
+                humidity: "తేమ (%)",
+                season: "కాలం",
+                rabi: "రాబీ",
+                kharif: "ఖరీఫ్",
+                zaid: "జైద్",
+                generateRecommendation: "సిఫార్సు రూపొందించు",
+                liveClimateStatus: "ప్రత్యక్ష వాతావరణ స్థితి",
+                detectingLocalWeather: "స్థానిక వాతావరణాన్ని గుర్తించడం…",
+                aiRecommendation: "AI సిఫార్సు",
+                sowingGuidance: "మీ విత్తన మార్గదర్శకత్వం",
+                enterValues: "స్మార్ట్ విత్తన విండో, నీటిపారుదల మార్గదర్శకత్వం, ఎరువు వినియోగ ప్రణాళిక మరియు AI-డ్రైవ్ చేసిన అంతర్దృష్టులను పొందడానికి మీ వాతావరణ విలువలను నమోదు చేయండి.",
+                bestSowingTime: "ఉత్తమ విత్తన సమయం:",
+                irrigationLevel: "నీటిపారుదల స్థాయి:",
+                fertilizerUsage: "ఎరువు వినియోగం:",
+                climateScore: "వాతావరణ స్కోర్",
+                soilMoistureLevel: "మట్టి తేమ",
+                aiConfidence: "AI నమ్మకం",
+                
+                // Risk section
+                aiCropRiskPredictor: "AI పంట రిస్క్ అంచనా",
+                riskDesc: "సిమ్యులేటెడ్ AI లాజిక్ వేడి, ఎండ, వరిగా మరియు కీటక అపాయాలలో పంట రిస్క్ స్థాయిలను అంచనా వేస్తుంది నమ్మక స్కోరింగ్‌తో.",
+                assessClimateRisk: "వాతావరణ రిస్క్‌ను మూల్యాంకనం చేయండి",
+                windSpeed: "గాలి వేగం (km/h)",
+                predictRisk: "రిస్క్‌ను అంచనా వేయండి",
+                currentCropRiskLevels: "ప్రస్తుత పంట రిస్క్ స్థాయిలు",
+                heatRisk: "వేడి రిస్క్",
+                droughtRisk: "ఎండ రిస్క్",
+                floodRisk: "వరిగా రిస్క్",
+                pestInfectionRisk: "కీటక సంక్రమణ రిస్క్",
+                aiConfidenceLabel: "AI నమ్మకం",
+                confidenceDesc: "వాతావరణ ట్రెండ్ విశ్లేషణ ఆధారంగా సిమ్యులేటెడ్ మోడల్ విశ్వసనీయత.",
+                
+                // Recommendations
+                adaptiveCropRecommendation: "అనుకూల పంట సిఫార్సు ఇంజిన్",
+                recommendDesc: "లాభం మరియు స్థిరత్వ స్కోరింగ్‌తో నీటి లభ్యత, మట్టి తేమ మరియు ప్రస్తుత కాలం పరిస్థితులకు సరిపోలే వాతావరణ-స్థిర పంటలను కనుగొనండి.",
+                millet: "జొన్నలు",
+                milletDesc: "అద్భుతమైన ఎండ స్థిరత్వం మరియు తక్కువ నీటి ఆధారం.",
+                rice: "వరిగా",
+                riceDesc: "అధిక వర్షం మరియు నీటిపారుదల పొలాలకు ఉత్తమం.",
+                wheat: "గోధుమలు",
+                wheatDesc: "మధ్యస్థ వాతావరణ మరియు చల్లని కాలాలలో బలంగా ఉంటుంది.",
+                sorghum: "జొన్న",
+                sorghumDesc: "వేడి సహించే పంట బలమైన అస్తిత్వ సామర్థ్యంతో.",
+                maize: "మొక్కజొన్న",
+                maizeDesc: "సమతుల్య తేమతో అధిక దిగుబడి సామర్థ్యం.",
+                pulses: "పప్పులు",
+                pulsesDesc: "నీటి-సమర్థవంతమైన మరియు మట్టి-సంపన్న పంట ఎంపిక.",
+                match: "సరిపోలిక",
+                sustainability: "స్థిరత్వం",
+                
+                // Dashboard
+                climateShieldDashboard: "క్లైమేట్ షీల్డ్ డ్యాష్‌బోర్డ్",
+                dashboardDesc: "ప్రీమియం అనలిటిక్స్ లేఅవుట్‌లో వ్యవసాయ లాభ ట్రెండ్‌లు, వర్షం నమూనాలు, ఉష్ణోగ్రత పెరుగుదల మరియు పంట అస్తిత్వ పనితీరును పర్యవేక్షించండి.",
+                profitTrend: "లాభ ట్రెండ్",
+                agriculturalProfitTrend: "వ్యవసాయ లాభ ట్రెండ్",
+                rainfallTrend: "వర్షం ట్రెండ్",
+                rainfallClimatePressure: "వర్షం మరియు వాతావరణ ఒత్తిడి",
+                averageRainfall: "సగటు వర్షం",
+                temperatureRise: "ఉష్ణోగ్రత పెరుగుదల",
+                profitLoss: "లాభ నష్టం",
+                cropSurvivalRate: "పంట అస్తిత్వ రేటు",
+                aiClimateAlert: "AI వాతావరణ హెచ్చరిక",
+                climateAlertDesc: "AI వర్షం తీవ్రతలో అసాధారణ 20% పెరుగుదల తర్వాత దిగువ పొలాలకు పెరిగిన వరిగా అపాయాన్ని అంచనా వేస్తుంది. సున్నితమైన పంటలకు నీటి ఛానెల్‌లను ప్రాధాన్యం ఇవ్వండి మరియు డ్రైనేజ్‌ను మెరుగుపరచండి.",
+                farmingTip: "వ్యవసాయ చిట్కా",
+                farmingTipDesc: "మట్టి తేమ 40% కంటే తగ్గినప్పుడు ఉదయం నీటిపారుదలకు మారండి మరియు ఎండ-సహించే జొన్నలు రకాలను ఉపయోగించి దిగుబడి మరియు నీటి సామర్థ్యాన్ని కాపాడండి.",
+                
+                // About
+                aboutAgroDefence: "అగ్రో డిఫెన్స్ గురించి",
+                aboutDesc: "అగ్రో డిఫెన్స్ మారుతున్న వాతావరణాన్ని నావిగేట్ చేయడంలో మరియు పంట స్థిరత్వాన్ని గరిష్టం చేయడంలో సహాయపడే ప్రీమియం AI వాతావరణ వ్యవసాయ ప్లాట్‌ఫారమ్.",
+                mission: "మిషన్",
+                missionDesc: "ప్రాక్టికల్ విత్తన మరియు రిస్క్ మేనేజ్‌మెంట్ గైడెన్స్‌లో వాతావరణ డేటాను మార్చే భవిష్యత్తు మోడల్‌లతో వాతావరణ-స్మార్ట్ వ్యవసాయ నిర్ణయాలను శక్తివంతం చేయండి.",
+                whatWeOffer: "మేము అందించేది",
+                offerDesc: "స్మార్ట్ విత్తన సలహా నుండి రిస్క్ అంచనా మరియు పంట సిఫార్సుల వరకు, అగ్రో డిఫెన్స్ AI సిమ్యులేషన్‌ను క్లీన్, ఇన్వెస్టర్-గ్రేడ్ డ్యాష్‌బోర్డ్ అనుభవంతో మిశ్రమం చేస్తుంది.",
+                
+                // Footer
+                newsletter: "న్యూస్‌లెటర్",
+                newsletterDesc: "తాజా వాతావరణ సలహాలు మరియు వ్యవసాయ ఆప్టిమైజేషన్ అంతర్దృష్టులతో అప్‌డేట్ అవ్వండి.",
+                emailPlaceholder: "మీ ఇమెయిల్‌ను నమోదు చేయండి",
+                subscribe: "సబ్‌స్క్రైబ్ చేయండి",
+                connect: "కనెక్ట్ చేయండి",
+                copyright: "© 2026 అగ్రో డిఫెన్స్. వాతావరణ-స్మార్ట్ వ్యవసాయం కోసం నిర్మించబడింది.",
+                backToTop: "తిరిగి పైకి",
+                
+                // Chatbot
+                agroAIAssistant: "అగ్రో AI సహాయకుడు",
+                askAboutFarming: "వ్యవసాయం గురించి అడగండి...",
+                listening: "వినడం...",
+                
+                // Languages
+                english: "English",
+                hindi: "हिन्दी",
+                kannada: "ಕನ್ನಡ",
+                tamil: "தமிழ்",
+                telugu: "తెలుగు",
+                malayalam: "മലയാളം"
+            },
+            ml: {
+                // Navigation
+                home: "ഹോം",
+                smartAdvisor: "സ്മാർട്ട് അഡ്വൈസർ",
+                riskAnalysis: "റിസ്ക് വിശകലനം",
+                recommendations: "ശുപാർശകൾ",
+                dashboard: "ഡാഷ്ബോർഡ്",
+                about: "ഞങ്ങളെക്കുറിച്ച്",
+                
+                // Hero section
+                heroTag: "കൃഷിക്കായി AI കാലാവസ്ഥ ബുദ്ധിമത്ത്",
+                heroTitle: "സ്മാർട്ട് കൃഷിക്കായി AI-ചാലിതമായ കാലാവസ്ഥ ബുദ്ധിമത്ത്",
+                heroDesc: "അഗ്രോ ഡിഫെൻസ് കർഷകർക്ക് കാലാവസ്ഥ അടിസ്ഥാനമാക്കിയ തീരുമാനങ്ങൾ എടുക്കാൻ സഹായിക്കുന്നു ഭാവി AI ഉൾക്കാഴ്ചകൾ, അഡാപ്റ്റീവ് പയർ അഡ്വൈസ്, കാലാവസ്ഥ-അവബോധമുള്ള അഡ്വൈസർ ഡാഷ്ബോർഡുകൾ എന്നിവയോടെ.",
+                trySmartAdvisor: "സ്മാർട്ട് അഡ്വൈസർ പരീക്ഷിക്കുക",
+                exploreDashboard: "ഡാഷ്ബോർഡ് പര്യവേക്ഷണം ചെയ്യുക",
+                aiPredictLowerYield: "AI വർദ്ധിച്ചുവരുന്ന താപനില മൂലം 18% കുറഞ്ഞ വിളവ് പ്രവചിക്കുന്നു",
+                floodProbability: "താഴ്ന്ന പ്രദേശങ്ങൾക്ക് വെള്ളപ്പൊക്ക സാധ്യത 12% വർദ്ധിച്ചു",
+                detectingWeather: "പ്രാദേശിക കാലാവസ്ഥ കണ്ടെത്തുന്നു…",
+                
+                // Advisor section
+                smartSowingAdvisor: "സ്മാർട്ട് വിത്തുപാകൽ അഡ്വൈസർ",
+                advisorDesc: "നിങ്ങളുടെ കൃഷി സാഹചര്യങ്ങൾക്ക് അനുയോജ്യമായ വിത്തുപാകൽ ജാലകങ്ങൾ, ജലസേചന നിലകൾ, ഉർവരക മാർഗ്ഗനിർദ്ദേശങ്ങൾ എന്നിവ തിരഞ്ഞെടുക്കാൻ ഡൈനാമിക് കാലാവസ്ഥ ബുദ്ധിമത്ത് ഉപയോഗിക്കുക.",
+                inputClimateData: "കാലാവസ്ഥയും മണ്ണും ഡാറ്റ ഇൻപുട്ട് ചെയ്യുക",
+                temperature: "താപനില (°C)",
+                rainfall: "മഴ (°)",
+                soilMoisture: "മണ്ണ് ഈർപ്പം (%)",
+                humidity: "ഈർപ്പം (%)",
+                season: "സീസൺ",
+                rabi: "രബി",
+                kharif: "ഖരിഫ്",
+                zaid: "സൈദ്",
+                generateRecommendation: "ശുപാർശ സൃഷ്ടിക്കുക",
+                liveClimateStatus: "ലൈവ് കാലാവസ്ഥ സ്റ്റാറ്റസ്",
+                detectingLocalWeather: "പ്രാദേശിക കാലാവസ്ഥ കണ്ടെത്തുന്നു…",
+                aiRecommendation: "AI ശുപാർശ",
+                sowingGuidance: "നിങ്ങളുടെ വിത്തുപാകൽ മാർഗ്ഗനിർദ്ദേശം",
+                enterValues: "സ്മാർട്ട് വിത്തുപാകൽ ജാലകം, ജലസേചന മാർഗ്ഗനിർദ്ദേശം, ഉർവരക ഉപയോഗ പദ്ധതി, AI-ചാലിതമായ ഉൾക്കാഴ്ചകൾ എന്നിവ ലഭിക്കാൻ നിങ്ങളുടെ കാലാവസ്ഥ മൂല്യങ്ങൾ നൽകുക.",
+                bestSowingTime: "ഉത്തമമായ വിത്തുപാകൽ സമയം:",
+                irrigationLevel: "ജലസേചന നില:",
+                fertilizerUsage: "ഉർവരക ഉപയോഗം:",
+                climateScore: "കാലാവസ്ഥ സ്കോർ",
+                soilMoistureLevel: "മണ്ണ് ഈർപ്പം",
+                aiConfidence: "AI വിശ്വാസം",
+                
+                // Risk section
+                aiCropRiskPredictor: "AI പയർ റിസ്ക് പ്രവചനം",
+                riskDesc: "സിമുലേറ്റഡ് AI ലോജിക് ചൂട്, വരൾച്ച, വെള്ളപ്പൊക്കം, കീടാവകാശങ്ങൾ എന്നിവയിൽ പയർ റിസ്ക് നിലകൾ പ്രവചിക്കുന്നു വിശ്വാസ സ്കോറിംഗോടെ.",
+                assessClimateRisk: "കാലാവസ്ഥ റിസ്ക് മൂല്യനിർണ്ണയം ചെയ്യുക",
+                windSpeed: "കാറ്റ് വേഗത (km/h)",
+                predictRisk: "റിസ്ക് പ്രവചിക്കുക",
+                currentCropRiskLevels: "നിലവിലെ പയർ റിസ്ക് നിലകൾ",
+                heatRisk: "ചൂട് റിസ്ക്",
+                droughtRisk: "വരൾച്ച റിസ്ക്",
+                floodRisk: "വെള്ളപ്പൊക്കം റിസ്ക്",
+                pestInfectionRisk: "കീടാവകാശം റിസ്ക്",
+                aiConfidenceLabel: "AI വിശ്വാസം",
+                confidenceDesc: "കാലാവസ്ഥ ട്രെൻഡ് വിശകലനത്തെ അടിസ്ഥാനമാക്കിയ സിമുലേറ്റഡ് മോഡൽ വിശ്വാസ്യത.",
+                
+                // Recommendations
+                adaptiveCropRecommendation: "അഡാപ്റ്റീവ് പയർ ശുപാർശ എഞ്ചിൻ",
+                recommendDesc: "ലാഭവും സുസ്ഥിരതയും സ്കോറിംഗോടെ വെള്ളം ലഭ്യത, മണ്ണ് ഈർപ്പം, നിലവിലെ സീസൺ സാഹചര്യങ്ങൾ എന്നിവയുമായി പൊരുത്തപ്പെടുന്ന കാലാവസ്ഥ-സ്ഥിരമായ പയറുകൾ കണ്ടെത്തുക.",
+                millet: "ചെമ്മരം",
+                milletDesc: "മികച്ച വരൾച്ച സ്ഥിരതയും കുറഞ്ഞ വെള്ളം ആശ്രിതത്വവും.",
+                rice: "അരി",
+                riceDesc: "ഉയർന്ന മഴയും ജലസേചനവും ചെയ്ത പോളുകൾക്ക് മികച്ചത്.",
+                wheat: "ഗോതമ്പ്",
+                wheatDesc: "മിതമായ കാലാവസ്ഥകളിലും തണുത്ത സീസണുകളിലും ശക്തമാണ്.",
+                sorghum: "ചോളം",
+                sorghumDesc: "ചൂട് സഹിക്കുന്ന പയർ ശക്തമായ അസ്തിത്വ ശേഷിയോടെ.",
+                maize: "ചോളം",
+                maizeDesc: "സമതുലിത ഈർപ്പത്തോടെ ഉയർന്ന വിളവ് ശേഷി.",
+                pulses: "പൾസുകൾ",
+                pulsesDesc: "വെള്ളം-കാര്യക്ഷമവും മണ്ണ്-സമ്പന്നവുമായ പയർ ഓപ്ഷൻ.",
+                match: "പൊരുത്തം",
+                sustainability: "സുസ്ഥിരത",
+                
+                // Dashboard
+                climateShieldDashboard: "ക്ലൈമേറ്റ് ഷീൽഡ് ഡാഷ്ബോർഡ്",
+                dashboardDesc: "പ്രീമിയം അനലിറ്റിക്സ് ലേഔട്ടിൽ കൃഷി ലാഭ ട്രെൻഡുകൾ, മഴ മാതൃകകൾ, താപനില വർദ്ധനവ്, പയർ അസ്തിത്വ പ്രകടനം എന്നിവ നിരീക്ഷിക്കുക.",
+                profitTrend: "ലാഭ ട്രെൻഡ്",
+                agriculturalProfitTrend: "കൃഷി ലാഭ ട്രെൻഡ്",
+                rainfallTrend: "മഴ ട്രെൻഡ്",
+                rainfallClimatePressure: "മഴയും കാലാവസ്ഥ അമർത്തവും",
+                averageRainfall: "ശരാശരി മഴ",
+                temperatureRise: "താപനില വർദ്ധനവ്",
+                profitLoss: "ലാഭ നഷ്ടം",
+                cropSurvivalRate: "പയർ അസ്തിത്വ നിരക്ക്",
+                aiClimateAlert: "AI കാലാവസ്ഥ മുന്നറിയിപ്പ്",
+                climateAlertDesc: "AI മഴ തീവ്രതയിൽ അസാധാരണമായ 20% വർദ്ധനവിന് ശേഷം താഴ്ന്ന പോളുകൾക്ക് വർദ്ധിച്ച വെള്ളപ്പൊക്കം റിസ്ക് പ്രവചിക്കുന്നു. സെൻസിറ്റീവ് പയറുകൾക്ക് വെള്ളം ചാനലുകൾക്ക് മുൻഗണന നൽകുകയും ഡ്രെയിനേജ് മെച്ചപ്പെടുത്തുകയും ചെയ്യുക.",
+                farmingTip: "കൃഷി ടിപ്പ്",
+                farmingTipDesc: "മണ്ണ് ഈർപ്പം 40% കുറയുമ്പോൾ രാവിലെ ജലസേചനത്തിലേക്ക് മാറുകയും വരൾച്ച-സഹിക്കുന്ന ചെമ്മരം വകഭേദങ്ങൾ ഉപയോഗിക്കുകയും വിളവും വെള്ളം കാര്യക്ഷമതയും സംരക്ഷിക്കുക.",
+                
+                // About
+                aboutAgroDefence: "അഗ്രോ ഡിഫെൻസിനെക്കുറിച്ച്",
+                aboutDesc: "അഗ്രോ ഡിഫെൻസ് മാറുന്ന കാലാവസ്ഥ നാവിഗേറ്റ് ചെയ്യാനും പയർ സ്ഥിരത മാക്സിമൈസ് ചെയ്യാനും കർഷകർക്കും കൃഷി വിദഗ്ധർക്കും സഹായിക്കുന്ന പ്രീമിയം AI കാലാവസ്ഥ കൃഷി പ്ലാറ്റ്ഫോം ആണ്.",
+                mission: "മിഷൻ",
+                missionDesc: "പ്രാക്ടിക്കൽ വിത്തുപാകൽ, റിസ്ക് മാനേജ്മെന്റ് ഗൈഡൻസിൽ കാലാവസ്ഥ ഡാറ്റ മാറ്റുന്ന ഭാവി മോഡലുകളോടെ കാലാവസ്ഥ-സ്മാർട്ട് കൃഷി തീരുമാനങ്ങൾ ശക്തിപ്പെടുത്തുക.",
+                whatWeOffer: "ഞങ്ങൾ വാഗ്ദാനം ചെയ്യുന്നത്",
+                offerDesc: "സ്മാർട്ട് വിത്തുപാകൽ അഡ്വൈസിൽ നിന്ന് റിസ്ക് പ്രവചനം, പയർ ശുപാർശകൾ വരെ, അഗ്രോ ഡിഫെൻസ് AI സിമുലേഷൻ ഒരു ക്ലീൻ, ഇൻവെസ്റ്റർ-ഗ്രേഡ് ഡാഷ്ബോർഡ് അനുഭവത്തോട് കൂട്ടിചേർക്കുന്നു.",
+                
+                // Footer
+                newsletter: "ന്യൂസ്‌ലെറ്റർ",
+                newsletterDesc: "ഏറ്റവും പുതിയ കാലാവസ്ഥ അഡ്വൈസ്, കൃഷി ഒപ്റ്റിമൈസേഷൻ ഉൾക്കാഴ്ചകൾ എന്നിവയിൽ അപ്ഡേറ്റ് ചെയ്യുക.",
+                emailPlaceholder: "നിങ്ങളുടെ ഇമെയിൽ നൽകുക",
+                subscribe: "സബ്സ്ക്രൈബ് ചെയ്യുക",
+                connect: "കണക്റ്റ് ചെയ്യുക",
+                copyright: "© 2026 അഗ്രോ ഡിഫെൻസ്. കാലാവസ്ഥ-സ്മാർട്ട് കൃഷിക്കായി നിർമ്മിച്ചത്.",
+                backToTop: "മുകളിലേക്ക് മടങ്ങുക",
+                
+                // Chatbot
+                agroAIAssistant: "അഗ്രോ AI സഹായി",
+                askAboutFarming: "കൃഷിയെക്കുറിച്ച് ചോദിക്കുക...",
+                listening: "കേൾക്കുന്നു...",
+                
+                // Languages
+                english: "English",
+                hindi: "हिन्दी",
+                kannada: "ಕನ್ನಡ",
+                tamil: "தமிழ்",
+                telugu: "తెలుగు",
+                malayalam: "മലയാളം"
+            }
+        };
+
+        // Language switching
+        let currentLanguage = localStorage.getItem('agrodeffence-language') || 'en';
+
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            localStorage.setItem('agrodeffence-language', lang);
+            updateLanguage();
+            updateLanguageSelector();
+        }
+
+        function updateLanguage() {
+            const lang = translations[currentLanguage];
+            if (!lang) return;
+
+            // Update navigation
+            document.querySelector('a[href="#home"]').textContent = lang.home;
+            document.querySelector('a[href="#advisor"]').textContent = lang.smartAdvisor;
+            document.querySelector('a[href="#risk"]').textContent = lang.riskAnalysis;
+            document.querySelector('a[href="#recommendations"]').textContent = lang.recommendations;
+            document.querySelector('a[href="#dashboard"]').textContent = lang.dashboard;
+            document.querySelector('a[href="#about"]').textContent = lang.about;
+
+            // Update hero section
+            document.querySelector('.hero-tag').textContent = lang.heroTag;
+            document.querySelector('.hero-title').textContent = lang.heroTitle;
+            document.querySelector('.hero-copy p').textContent = lang.heroDesc;
+            document.querySelector('.hero-actions .btn-primary').textContent = lang.trySmartAdvisor;
+            document.querySelector('.hero-actions .btn-secondary').textContent = lang.exploreDashboard;
+            document.querySelector('.hero-highlights .highlight:nth-child(1) span').nextSibling.textContent = lang.aiPredictLowerYield;
+            document.querySelector('.hero-highlights .highlight:nth-child(2) span').nextSibling.textContent = lang.floodProbability;
+            document.querySelector('.location-badge').textContent = lang.detectingWeather;
+
+            // Update sections
+            document.querySelector('#advisor .section-title h2').textContent = lang.smartSowingAdvisor;
+            document.querySelector('#advisor .section-title p').textContent = lang.advisorDesc;
+            document.querySelector('.subtle-tag').textContent = lang.inputClimateData;
+            document.querySelector('label[for="advisorTemperature"]').textContent = lang.temperature;
+            document.querySelector('label[for="advisorRainfall"]').textContent = lang.rainfall;
+            document.querySelector('label[for="advisorSoil"]').textContent = lang.soilMoisture;
+            document.querySelector('label[for="advisorHumidity"]').textContent = lang.humidity;
+            document.querySelector('label[for="advisorSeason"]').textContent = lang.season;
+            document.querySelector('#advisorButton').textContent = lang.generateRecommendation;
+            document.querySelector('#weatherWidget .subtle-tag').textContent = lang.liveClimateStatus;
+            document.querySelector('#weatherLocation').textContent = lang.detectingLocalWeather;
+            document.querySelector('#advisor .advisor-card .subtle-tag').textContent = lang.aiRecommendation;
+            document.querySelector('#advisor .advisor-card h3').textContent = lang.sowingGuidance;
+            document.querySelector('#advisorOutput p').textContent = lang.enterValues;
+
+            // Update risk section
+            document.querySelector('#risk .section-title h2').textContent = lang.aiCropRiskPredictor;
+            document.querySelector('#risk .section-title p').textContent = lang.riskDesc;
+            document.querySelector('#risk .subtle-tag').textContent = lang.assessClimateRisk;
+            document.querySelector('label[for="riskWind"]').textContent = lang.windSpeed;
+            document.querySelector('#riskButton').textContent = lang.predictRisk;
+            document.querySelector('#risk .risk-card .subtle-tag').textContent = lang.aiRecommendation;
+            document.querySelector('#risk .risk-card h3').textContent = lang.currentCropRiskLevels;
+
+            // Update recommendations
+            document.querySelector('#recommendations .section-title h2').textContent = lang.adaptiveCropRecommendation;
+            document.querySelector('#recommendations .section-title p').textContent = lang.recommendDesc;
+
+            // Update dashboard
+            document.querySelector('#dashboard .section-title h2').textContent = lang.climateShieldDashboard;
+            document.querySelector('#dashboard .section-title p').textContent = lang.dashboardDesc;
+            document.querySelector('#weatherAlertCard h4').textContent = lang.aiClimateAlert;
+            document.querySelector('#weatherAlertCard p').textContent = lang.climateAlertDesc;
+            document.querySelector('.tip-card h4').textContent = lang.farmingTip;
+            document.querySelector('.tip-card p').textContent = lang.farmingTipDesc;
+
+            // Update about
+            document.querySelector('#about .section-title h2').textContent = lang.aboutAgroDefence;
+            document.querySelector('#about .section-title p').textContent = lang.aboutDesc;
+            document.querySelector('#about .about-card h3').textContent = lang.mission;
+            document.querySelector('#about .about-card p').textContent = lang.missionDesc;
+            document.querySelector('#about .about-card:last-child h3').textContent = lang.whatWeOffer;
+            document.querySelector('#about .about-card:last-child p').textContent = lang.offerDesc;
+
+            // Update footer
+            document.querySelector('.newsletter h3').textContent = lang.newsletter;
+            document.querySelector('.newsletter p').textContent = lang.newsletterDesc;
+            document.querySelector('.newsletter input').placeholder = lang.emailPlaceholder;
+            document.querySelector('.newsletter .btn').textContent = lang.subscribe;
+            document.querySelector('.footer-grid > div:first-child + div + div h3').textContent = lang.connect;
+            document.querySelector('.footer-bottom span').textContent = lang.copyright;
+            document.querySelector('.footer-bottom a').textContent = lang.backToTop;
+
+            // Update chatbot
+            document.querySelector('.chatbot-title span').textContent = lang.agroAIAssistant;
+            getElement('chatInput').placeholder = lang.askAboutFarming;
+        }
+
+        function updateLanguageSelector() {
+            const lang = translations[currentLanguage];
+            getElement('currentLang').textContent = lang[currentLanguage] || 'English';
+            
+            // Update active class
+            document.querySelectorAll('.language-option').forEach(option => {
+                option.classList.remove('active');
+            });
+            document.querySelector(`[data-lang="${currentLanguage}"]`).classList.add('active');
+        }
+
+        // Language selector events
+        getElement('languageSelector').addEventListener('click', (e) => {
+            e.stopPropagation();
+            getElement('languageDropdown').classList.toggle('show');
+        });
+
+        document.addEventListener('click', () => {
+            getElement('languageDropdown').classList.remove('show');
+        });
+
+        document.querySelectorAll('.language-option').forEach(option => {
+            option.addEventListener('click', (e) => {
+                e.preventDefault();
+                const lang = e.target.dataset.lang;
+                setLanguage(lang);
+                getElement('languageDropdown').classList.remove('show');
+            });
+        });
+
+        // AI Chatbot functionality
+        let chatbotOpen = false;
+        let isListening = false;
+        let recognition = null;
+        let speechSynthesis = window.speechSynthesis;
+
+        function toggleChatbot() {
+            chatbotOpen = !chatbotOpen;
+            const window = getElement('chatbotWindow');
+            const button = getElement('chatbotButton');
+            
+            if (chatbotOpen) {
+                window.style.display = 'flex';
+                button.classList.remove('pulse');
+            } else {
+                window.style.display = 'none';
+                button.classList.add('pulse');
+            }
+        }
+
+        function addMessage(text, isUser = false) {
+            const messages = getElement('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message';
+            
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'message-avatar';
+            avatarDiv.className += isUser ? ' user-avatar' : ' ai-avatar-small';
+            avatarDiv.textContent = isUser ? 'U' : 'AI';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.className += isUser ? ' message-user' : ' message-ai';
+            contentDiv.textContent = text;
+            
+            messageDiv.appendChild(avatarDiv);
+            messageDiv.appendChild(contentDiv);
+            messages.appendChild(messageDiv);
+            
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const messages = getElement('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message';
+            messageDiv.id = 'typingIndicator';
+            
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'message-avatar ai-avatar-small';
+            avatarDiv.textContent = 'AI';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content message-ai typing';
+            
+            const indicatorDiv = document.createElement('div');
+            indicatorDiv.className = 'typing-indicator';
+            indicatorDiv.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+            
+            contentDiv.appendChild(indicatorDiv);
+            messageDiv.appendChild(avatarDiv);
+            messageDiv.appendChild(contentDiv);
+            messages.appendChild(messageDiv);
+            
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const indicator = getElement('typingIndicator');
+            if (indicator) indicator.remove();
+        }
+
+        function speakResponse(text) {
+            if (speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+            }
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // Try to find a voice that matches the current language
+            const voices = speechSynthesis.getVoices();
+            let selectedVoice = null;
+            
+            // Language to voice mapping
+            const voiceMap = {
+                'en': ['en-US', 'en-GB'],
+                'hi': ['hi-IN'],
+                'kn': ['kn-IN'],
+                'ta': ['ta-IN'],
+                'te': ['te-IN'],
+                'ml': ['ml-IN']
+            };
+            
+            const preferredLanguages = voiceMap[currentLanguage] || ['en-US'];
+            
+            for (const lang of preferredLanguages) {
+                selectedVoice = voices.find(voice => voice.lang.startsWith(lang));
+                if (selectedVoice) break;
+            }
+            
+            if (selectedVoice) {
+                utterance.voice = selectedVoice;
+            }
+            
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+            
+            speechSynthesis.speak(utterance);
+        }
+
+        function generateAIResponse(question) {
+            const responses = {
+                // Farming questions
+                'crop': {
+                    'summer': 'For summer season, I recommend drought-resistant crops like millet, sorghum, or pulses. These crops require less water and can withstand high temperatures.',
+                    'water': 'Water-efficient crops include millet, pulses, and sorghum. They need minimal irrigation and are perfect for water-scarce regions.',
+                    'rice': 'Rice requires high water availability and works best in Kharif season with adequate rainfall. Use nitrogen-rich fertilizers for better yield.',
+                    'wheat': 'Wheat thrives in moderate climates and Rabi season. It needs well-drained soil and balanced NPK fertilizers.',
+                    'fertilizer': 'For rice, use nitrogen-rich fertilizers. For wheat, balanced NPK mix works best. Soil testing helps determine exact requirements.'
+                },
+                
+                // Climate risks
+                'drought': 'To reduce drought impact: 1) Choose drought-resistant varieties like millet, 2) Implement drip irrigation, 3) Use mulching to retain soil moisture, 4) Plant during optimal sowing windows.',
+                'flood': 'For flood-prone areas: 1) Choose flood-tolerant varieties, 2) Improve drainage systems, 3) Use raised bed planting, 4) Monitor weather forecasts closely.',
+                'heat': 'Heat stress management: 1) Plant shade-tolerant crops, 2) Irrigate during cooler hours, 3) Use reflective mulches, 4) Choose heat-resistant varieties.',
+                
+                // Irrigation
+                'irrigation': 'Smart irrigation tips: 1) Water early morning or evening, 2) Use drip/sprinkler systems, 3) Monitor soil moisture levels, 4) Adjust based on crop water requirements.',
+                
+                // Soil
+                'soil': 'Soil health advice: 1) Test soil pH and nutrients, 2) Use organic matter, 3) Rotate crops, 4) Avoid over-fertilization, 5) Practice conservation tillage.',
+                
+                // Sustainable farming
+                'sustainable': 'Sustainable farming practices: 1) Crop rotation, 2) Organic fertilizers, 3) Water conservation, 4) Integrated pest management, 5) Soil conservation techniques.'
+            };
+            
+            const question_lower = question.toLowerCase();
+            
+            // Keyword matching
+            for (const [key, response] of Object.entries(responses.crop)) {
+                if (question_lower.includes(key)) {
+                    return response;
+                }
+            }
+            
+            for (const [key, response] of Object.entries(responses)) {
+                if (key !== 'crop' && question_lower.includes(key)) {
+                    return response;
+                }
+            }
+            
+            // Default responses
+            if (question_lower.includes('best crop') || question_lower.includes('which crop')) {
+                return 'Based on current climate data, I recommend checking our Adaptive Crop Recommendation Engine above for personalized suggestions based on your location\'s temperature, rainfall, and soil conditions.';
+            }
+            
+            if (question_lower.includes('weather') || question_lower.includes('climate')) {
+                return 'I can help you understand climate impacts on farming. Check the ClimateShield Dashboard for detailed weather analysis and risk predictions.';
+            }
+            
+            if (question_lower.includes('pest') || question_lower.includes('disease')) {
+                return 'For pest management, monitor humidity levels and wind conditions. Use integrated pest management practices and choose resistant crop varieties.';
+            }
+            
+            return 'I\'m here to help with farming questions! Ask me about crops, irrigation, soil management, climate risks, or sustainable farming practices. You can also use voice input by clicking the microphone button!';
+        }
+
+        function sendMessage() {
+            const input = getElement('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addMessage(message, true);
+            input.value = '';
+            
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = generateAIResponse(message);
+                addMessage(response);
+                speakResponse(response);
+            }, 1500 + Math.random() * 1000);
+        }
+
+        function startVoiceRecognition() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('Voice recognition not supported in this browser. Please use Chrome or Edge.');
+                return;
+            }
+            
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = currentLanguage + '-' + (currentLanguage === 'en' ? 'US' : 'IN');
+            
+            recognition.onstart = () => {
+                isListening = true;
+                getElement('voiceBtn').classList.add('listening');
+                getElement('voiceWaveform').style.display = 'flex';
+                getElement('listeningIndicator').style.display = 'block';
+            };
+            
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                getElement('chatInput').value = transcript;
+                sendMessage();
+            };
+            
+            recognition.onend = () => {
+                isListening = false;
+                getElement('voiceBtn').classList.remove('listening');
+                getElement('voiceWaveform').style.display = 'none';
+                getElement('listeningIndicator').style.display = 'none';
+            };
+            
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error:', event.error);
+                isListening = false;
+                getElement('voiceBtn').classList.remove('listening');
+                getElement('voiceWaveform').style.display = 'none';
+                getElement('listeningIndicator').style.display = 'none';
+            };
+            
+            recognition.start();
+        }
+
+        function stopVoiceRecognition() {
+            if (recognition && isListening) {
+                recognition.stop();
+            }
+        }
+
+        function generateDynamicInsights() {
+            const insights = [
+                "AI predicts lower wheat yield due to rising temperatures.",
+                "Millet recommended for drought resistance in current conditions.",
+                "Heavy rainfall may increase flood risk in low-lying areas.",
+                "Soil moisture levels optimal for rice transplantation.",
+                "Heat stress detected - consider shade-tolerant varieties.",
+                "Optimal sowing window for pulses starting next week.",
+                "Climate patterns suggest early Kharif season this year.",
+                "Irrigation efficiency can be improved by 15% with drip systems.",
+                "Pest pressure expected to rise with increasing humidity.",
+                "Sustainable farming practices can boost yield by 20%."
+            ];
+            
+            const randomInsight = insights[Math.floor(Math.random() * insights.length)];
+            
+            // Update hero highlights
+            const highlights = document.querySelectorAll('.highlight span:last-child');
+            if (highlights.length >= 2) {
+                highlights[0].textContent = insights[Math.floor(Math.random() * insights.length)];
+                highlights[1].textContent = insights[Math.floor(Math.random() * insights.length)];
+            }
+            
+            // Update dashboard alert
+            const alertCard = getElement('weatherAlertCard');
+            if (alertCard) {
+                alertCard.innerHTML = `
+                    <h4>AI Climate Alert</h4>
+                    <p>${randomInsight} Monitor weather conditions closely for optimal farming decisions.</p>
+                `;
+            }
+        }
+
+        function generateAdvisor() {
+            const temp = parseFloat(getElement('advisorTemperature').value) || 28;
+            const rain = parseFloat(getElement('advisorRainfall').value) || 650;
+            const soil = parseFloat(getElement('advisorSoil').value) || 45;
+            const humidity = parseFloat(getElement('advisorHumidity').value) || 60;
+            const season = getElement('advisorSeason').value;
+
+            const ideal = { temp: 25, rain: 850, soil: 50, humidity: 65 };
+            const distance = Math.abs(temp - ideal.temp) * 1.8 + Math.abs(rain - ideal.rain) * 0.04 + Math.abs(soil - ideal.soil) * 1.1 + Math.abs(humidity - ideal.humidity) * 0.9;
+            const score = clamp(Math.round(100 - distance), 28, 98);
+
+            const irrigation = rain < 500 ? 'High irrigation recommended' : rain < 900 ? 'Moderate irrigation' : 'Low irrigation needed';
+            const fertilizer = soil < 40 ? 'Nitrogen-rich fertilizer' : soil < 60 ? 'Balanced NPK mix' : 'Light potassium supplement';
+            const sowingTime = season === 'Kharif' ? 'Plant in early June for best emergence' : season === 'Rabi' ? 'Sow in late October for stable moisture' : 'Prepare fields for March sowing window';
+            const insight = score > 75 ? 'AI predicts strong sowing performance under current conditions.' : score > 50 ? 'AI suggests caution and improved irrigation planning.' : 'AI advises delay until soil moisture and rainfall stabilize.';
+
+            getElement('advisorOutput').innerHTML = `
+                <p><strong>Best sowing time:</strong> ${sowingTime}</p>
+                <p><strong>Irrigation level:</strong> ${irrigation}</p>
+                <p><strong>Fertilizer usage:</strong> ${fertilizer}</p>
+                <p><em>${insight}</em></p>
+            `;
+
+            getElement('advisorBadges').innerHTML = `
+                <span class="advisor-badge">Climate score ${score}%</span>
+                <span class="advisor-badge">Soil moisture ${soil}%</span>
+                <span class="advisor-badge">Season ${season}</span>
+                <span class="advisor-badge">AI confidence ${clamp(score + 5, 55, 99)}%</span>
+            `;
+        }
             const temp = parseFloat(getElement('advisorTemperature').value) || 28;
             const rain = parseFloat(getElement('advisorRainfall').value) || 650;
             const soil = parseFloat(getElement('advisorSoil').value) || 45;
@@ -1443,6 +4435,21 @@
 
         getElement('riskButton').addEventListener('click', generateRisk);
 
+        // Chatbot event listeners
+        getElement('chatbotButton').addEventListener('click', toggleChatbot);
+        getElement('chatbotClose').addEventListener('click', toggleChatbot);
+        getElement('sendBtn').addEventListener('click', sendMessage);
+        getElement('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+        getElement('voiceBtn').addEventListener('click', () => {
+            if (isListening) {
+                stopVoiceRecognition();
+            } else {
+                startVoiceRecognition();
+            }
+        });
+
         const observer = new IntersectionObserver(entries => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -1462,7 +4469,13 @@
             document.querySelector('.navbar').classList.toggle('scrolled', window.scrollY > 40);
         });
 
-        window.onload = initPage;
+        window.onload = () => {
+            initPage();
+            updateLanguage();
+            updateLanguageSelector();
+            generateDynamicInsights();
+            setInterval(generateDynamicInsights, 30000);
+        };
     </script>
 </body>
 </html>
